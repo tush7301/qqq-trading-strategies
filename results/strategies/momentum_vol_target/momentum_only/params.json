@@ -1,0 +1,8 @@
+{
+  "lookback": 126,
+  "skip": 0,
+  "target_vol": null,
+  "vol_window": 20,
+  "allow_short": false,
+  "mode": "momentum"
+}

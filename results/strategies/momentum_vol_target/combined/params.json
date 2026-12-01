@@ -1,0 +1,8 @@
+{
+  "lookback": 126,
+  "skip": 0,
+  "target_vol": 0.15,
+  "vol_window": 20,
+  "allow_short": false,
+  "mode": "combined"
+}

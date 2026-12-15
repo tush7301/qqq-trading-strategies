@@ -3,6 +3,7 @@
 To add a strategy: copy _template.py, implement it, add one line below.
 """
 from qqq.strategies.base import BuyAndHold, Strategy, validate_positions
+from qqq.strategies.ensemble import Ensemble
 from qqq.strategies.mean_reversion import MeanReversion
 from qqq.strategies.ml_classifier import MLClassifierStrategy
 from qqq.strategies.momentum import MomentumVolTarget
@@ -16,8 +17,9 @@ REGISTRY: dict[str, type[Strategy]] = {
     MeanReversion.name: MeanReversion,                    # slot 3
     MomentumVolTarget.name: MomentumVolTarget,            # slot 4
     MLClassifierStrategy.name: MLClassifierStrategy,      # slot 5
+    Ensemble.name: Ensemble,                              # equal-weight ensemble of slots 1-5
 }
 
 __all__ = ["Strategy", "BuyAndHold", "validate_positions", "REGISTRY",
            "MovingAverageCrossover", "NeuralNetStrategy", "MeanReversion",
-           "MomentumVolTarget", "MLClassifierStrategy"]
+           "MomentumVolTarget", "MLClassifierStrategy", "Ensemble"]

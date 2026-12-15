@@ -17,7 +17,7 @@ The data, backtest engine, metrics, evaluation tools and comparison charts are *
 | 2 | [Neural network](src/qqq/strategies/neural_net.py) | akshatbhandari15 | [#4](https://github.com/tush7301/qqq-trading-strategies/issues/4) | ✅ | ✅ [protocol](notebooks/02_neural_net/PROTOCOL.md) · [notebook](notebooks/02_neural_net/tuning.ipynb) | ✅ [v1–v2b](results/strategies/neural_net/README.md) | ✅ [§4.2](report/sections/04_2_neural_network.md) |
 | 3 | [Mean reversion (RSI / Bollinger)](src/qqq/strategies/mean_reversion.py) | _unassigned_ | [#7](https://github.com/tush7301/qqq-trading-strategies/issues/7) | ⬜ | ⬜ | ⬜ | ⬜ |
 | 4 | [Momentum / volatility targeting](src/qqq/strategies/momentum.py) | _unassigned_ | [#8](https://github.com/tush7301/qqq-trading-strategies/issues/8) | ⬜ | ⬜ | ⬜ | ⬜ |
-| 5 | [ML classifier (logistic / GBM)](src/qqq/strategies/ml_classifier.py) | _unassigned_ | [#9](https://github.com/tush7301/qqq-trading-strategies/issues/9) | ⬜ | ⬜ | ⬜ | ⬜ |
+| 5 | [ML classifier (logistic / GBM)](src/qqq/strategies/ml_classifier.py) | Aneesh | [#9](https://github.com/tush7301/qqq-trading-strategies/issues/9) | ✅ | ✅ | ✅ | ⬜ |
 
 ✅ done · 🟡 in progress · ⬜ not started. **Build** = implemented, tests green, merged. **Tune** = parameters chosen on train/validation and set as defaults. **Results** = exported with `scripts/export_results.py`. **Report** = section in `report/sections/`.
 

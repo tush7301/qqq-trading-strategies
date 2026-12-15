@@ -2,7 +2,11 @@
 
     python scripts/leakage_audit.py          # exits 1 if any strategy fails
 
-Four independent checks. Positions are compared EXACTLY (no tolerance).
+Four independent checks. Positions are compared to within ATOL = 1e-12 (absolute).
+That only absorbs floating-point rounding: on macOS the BLAS library can round
+matrix products differently depending on how many rows are passed (differences of
+~2e-16), which an exact comparison misreads as a leak. A real leak moves positions
+by far more than 1e-12.
 
 1. Truncation: fit on train, then positions up to date T must be identical whether
    or not the rows after T exist. Cuts inside train, at the train/validation and
@@ -41,6 +45,19 @@ from qqq.strategies.base import BuyAndHold, Strategy  # noqa: E402
 TRUNC_CUTS = ["2010-06-30", "2018-12-31", "2020-03-16", "2021-12-31", "2024-06-28"]
 FUTURE_CUTS = ["2018-12-31", "2020-03-16", "2021-12-31"]
 N_PLACEBO = 20
+ATOL = 1e-12  # floating-point noise only; any real leak is many orders of magnitude larger
+
+
+def _same(a: pd.Series, b: pd.Series) -> bool:
+    if not a.index.equals(b.index):
+        return False
+    x, y = a.to_numpy(dtype=float), b.to_numpy(dtype=float)
+    return bool(np.array_equal(np.isnan(x), np.isnan(y))
+                and np.allclose(np.nan_to_num(x), np.nan_to_num(y), rtol=0.0, atol=ATOL))
+
+
+def _first_diff(a: pd.Series, b: pd.Series):
+    return ((a - b).abs() > ATOL).idxmax()
 
 
 def _candidates() -> dict[str, Strategy]:
@@ -71,8 +88,8 @@ def check_truncation(strategy, prices) -> str:
     full = strategy.generate_positions(prices)
     for cut in TRUNC_CUTS:
         part = strategy.generate_positions(prices.loc[:cut])
-        if not full.loc[:cut].equals(part):
-            bad = (full.loc[:cut] != part).idxmax()
+        if not _same(full.loc[:cut], part):
+            bad = _first_diff(full.loc[:cut], part)
             return f"FAIL at cut {cut} (first diff {bad.date()})"
     return "pass"
 
@@ -106,8 +123,8 @@ def check_alternate_future(strategy, prices) -> str:
     for cut in FUTURE_CUTS:
         for seed in (None, 1, 2):
             alt = strategy.generate_positions(_alternate_future(prices, cut, seed))
-            if not base.loc[:cut].equals(alt.loc[:cut]):
-                bad = (base.loc[:cut] != alt.loc[:cut]).idxmax()
+            if not _same(base.loc[:cut], alt.loc[:cut]):
+                bad = _first_diff(base.loc[:cut], alt.loc[:cut])
                 return f"FAIL at cut {cut} (first diff {bad.date()})"
     return "pass"
 

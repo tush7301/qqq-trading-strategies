@@ -72,7 +72,7 @@ Table 4.2 shows how each improvement works. In the slow-moving 2008 crisis every
 
    All of these figures use the same engine as Table 4.1.
 
-Out-of-sample test results for all strategies are reported in Section 6.
+Out-of-sample test results for all strategies are reported in Section 5.
 
 *Figures:* 4.1 Train Sharpe heat map: `notebooks/01_moving_average/figures/heatmap_train_sharpe.png` · 4.2 Growth of $1 with close-ups of 2008 and 2020: `notebooks/01_moving_average/figures/equity_and_crashes.png` · 4.3 Drawdowns: `results/strategies/ma_crossover/v3_volcap/drawdown.png` · 4.4 Calendar-year returns: `results/strategies/ma_crossover/v3_volcap/annual_returns.png`
 

@@ -1,14 +1,20 @@
 # Final Report Outline
 
-Each author writes Markdown in `report/sections/`; the team representative assembles it.
+Sections live in `report/sections/` and are assembled in this order.
 
-| § | Section | Writer | Source material already in repo | Length |
-|---|---|---|---|---|
-| 1 | Trading problem & objectives: QQQ background, goal = risk-adjusted performance vs buy-and-hold | split at selection meeting | — | 1 p |
-| 2 | Historical data: source, period, cleaning, per-period stats, train/val/test split | split at selection meeting | `data/README.md` | 1 p |
-| 3 | Back-testing procedure: timing convention, look-ahead safeguards, costs, metric formulas | split at selection meeting | docstrings of `backtest.py`, `metrics.py` | 1 p |
-| 4.1–4.5 | One section per strategy: intuition, method, parameter search, chosen params, train vs validation | slot owners | slot notebooks | 1–1.5 p each |
-| 5 | Strategy selection: leaderboard, selection rule (Plan §4), why the winner won | representative | `results/metrics/leaderboard_validation.md` | 1 p |
-| 6 | Out-of-sample results (test): full table for **all** strategies + benchmark (mean/std daily + annualized, CAGR, Sharpe, cum. return, max DD), equity curves, drawdowns, risk-return, cost sensitivity, Sharpe CI | split at selection meeting | `results/` after final run | 2–3 p |
-| 7 | Conclusions: strengths, weaknesses and limitations of each strategy; next steps | everyone → representative edits | — | 1 p |
-| A | Appendix: reproducibility steps, code map | representative | `README.md` | — |
+| § | File | Section | Status |
+|---|---|---|---|
+| 1 | `01_introduction.md` | The trading problem and objectives | ✅ |
+| 2 | `02_data.md` | Historical data | ✅ |
+| 3 | `03_backtesting.md` | Backtesting procedure and look-ahead safeguards | ✅ |
+| 4.1 | `04_1_moving_average.md` | Moving-average crossover | ✅ |
+| 4.2 | `04_2_neural_network.md` | Neural network | ✅ |
+| 4.3 | `04_3_mean_reversion.md` | Mean reversion (RSI) | ✅ |
+| 4.4 | `04_4_momentum.md` | Momentum with volatility targeting | ✅ |
+| 4.5 | `04_5_ml_classifier.md` | ML classifier | ✅ |
+| 4.6 | `04_6_ensemble.md` | Ensemble | ✅ |
+| 5 | `05_results.md` | Results: all strategies compared, out-of-sample test | ✅ |
+| 6 | `06_conclusions.md` | Conclusions: strengths, weaknesses, limitations | ✅ |
+| A | `07_appendix.md` | Data, code and reproducibility | ✅ |
+
+Numbers in §5 come from `results/final/` (the single final run). Numbers in §4 come from each strategy's development results in `results/strategies/`.

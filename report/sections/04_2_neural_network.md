@@ -109,7 +109,7 @@ Table 4.4 makes the overfitting concrete:
 5. **A selection caveat.** Over 40 configurations were tried. Model selection was confined to train, but some selection bias remains (Bailey et al., 2017).
 6. **What was known in advance.** Before this protocol was written, the team's strategy screen had already shown validation results for a simple neural-network direction classifier (AUC ≈ 0.50) and for volatility targeting. The grid values were also chosen after inspecting training curves on train data only. A complete step-by-step record, including two crashed runs and every deviation from the protocol, is in `notebooks/02_neural_net/REVIEW_LOG.md`.
 
-Out-of-sample test results for all strategies are reported in Section 6.
+Out-of-sample test results for all strategies are reported in Section 5.
 
 *Figures:*
 - 4.5 Train vs held-out loss: `notebooks/02_neural_net/figures/overfitting_curves.png`

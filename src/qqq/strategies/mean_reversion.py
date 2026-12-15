@@ -10,10 +10,15 @@ for the other slots):
   - Wilder RSI(`rsi_window`). Enter long when RSI < `entry`; exit when RSI > `exit`.
   - `trend_filter`: only *enter* when AdjClose > SMA(trend_filter). Does not force an
     exit once in a trade. None disables the filter.
-  - `max_hold`: time stop. Force an exit after this many invested days. After a time
+  - `max_hold`: time stop. Force an exit after holding for this many days (max_hold=N
+    earns at most N daily returns per trade). After a time
     stop the strategy stays flat until RSI has recovered to >= `entry`, otherwise it
     would simply re-enter the same oversold episode the next day. None disables it.
   - Long/flat only (positions are 0.0 or 1.0).
+
+Defaults = tuned configuration (notebooks/03_mean_reversion/tuning_mean_reversion.ipynb):
+    RSI(3), enter below 15, exit above 60, no trend filter, no time stop.
+The initial configuration was RSI(2) 10/70 with an SMA200 trend filter.
 """
 from __future__ import annotations
 
@@ -26,11 +31,17 @@ from qqq.strategies.base import Strategy
 class MeanReversion(Strategy):
     name = "mean_reversion"
 
-    def __init__(self, rsi_window: int = 2, entry: float = 10.0, exit: float = 70.0, trend_filter: int | None = 200, max_hold: int | None = None):
+    def __init__(self, rsi_window: int = 3, entry: float = 15.0, exit: float = 60.0,
+                 trend_filter: int | None = None, max_hold: int | None = None):
         if not 0 < entry < exit < 100:
             raise ValueError(f"need 0 < entry < exit < 100, got entry={entry}, exit={exit}")
-        if rsi_window < 1:
-            raise ValueError("rsi_window must be >= 1")
+        if not (isinstance(rsi_window, (int, np.integer)) and rsi_window >= 1):
+            raise ValueError("rsi_window must be an integer >= 1")
+        if trend_filter is not None and not (isinstance(trend_filter, (int, np.integer))
+                                             and trend_filter >= 2):
+            raise ValueError("trend_filter must be None or an integer >= 2")
+        if max_hold is not None and not (isinstance(max_hold, (int, np.integer)) and max_hold >= 1):
+            raise ValueError("max_hold must be None or an integer >= 1")
         self.rsi_window = rsi_window
         self.entry = entry
         self.exit = exit
@@ -73,7 +84,7 @@ class MeanReversion(Strategy):
                 held += 1
                 if r > self.exit:
                     in_trade = False
-                elif self.max_hold is not None and held >= self.max_hold:
+                elif self.max_hold is not None and held > self.max_hold:   # held max_hold days
                     in_trade, armed = False, False   # time stop; re-arm after RSI >= entry
             else:
                 if r >= self.entry:

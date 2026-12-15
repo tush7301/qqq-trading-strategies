@@ -1,0 +1,7 @@
+{
+  "rsi_window": 2,
+  "entry": 10,
+  "exit": 70,
+  "trend_filter": 200,
+  "max_hold": null
+}

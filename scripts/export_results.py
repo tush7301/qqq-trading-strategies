@@ -48,7 +48,7 @@ def export(strategy_name: str, label: str, params: dict) -> Path:
     bh = backtest_strategy(BuyAndHold(), prices)
     end = PERIODS[DEV_PERIODS[-1]][1]
 
-    (out / "params.json").write_text(json.dumps(strat.params(), indent=2) + "\n")
+    (out / "params.json").write_text(json.dumps(strat.params(), indent=2) + "\n", encoding="utf-8")
 
     rows = {}
     for period in DEV_PERIODS:
@@ -56,7 +56,7 @@ def export(strategy_name: str, label: str, params: dict) -> Path:
             m = r.slice(*PERIODS[period]).metrics()
             rows[(name, period)] = m
             if name == label:
-                (out / f"metrics_{period}.json").write_text(json.dumps(m, indent=2) + "\n")
+                (out / f"metrics_{period}.json").write_text(json.dumps(m, indent=2) + "\n", encoding="utf-8")
     table = pd.DataFrame(rows).T[COLS]
     table.index.names = ["strategy", "period"]
     table.to_csv(out / "metrics.csv", float_format="%.6f")
@@ -66,7 +66,7 @@ def export(strategy_name: str, label: str, params: dict) -> Path:
     (out / "metrics.md").write_text(
         f"### {strategy_name} - {label}\n\nParams: `{json.dumps(strat.params())}`  \n"
         f"Costs: {config.TRANSACTION_COST_BPS:g} bps one-way. Periods: train <= {config.TRAIN_END}, "
-        f"validation {config.VALIDATION_START} .. {config.VALIDATION_END}.\n\n{md}\n")
+        f"validation {config.VALIDATION_START} .. {config.VALIDATION_END}.\n\n{md}\n", encoding="utf-8")
 
     dev = {label: res.slice(None, end).returns, "buy_and_hold": bh.slice(None, end).returns}
     pd.DataFrame({k: annual_returns(v) for k, v in dev.items()}).rename_axis("year").to_csv(

@@ -64,7 +64,7 @@ def main() -> None:
         rows = {}
         for name in ORDER:
             m = res[name].slice(*PERIODS[period]).metrics()
-            saved = json.loads((config.METRICS_DIR / f"{name}_{period}.json").read_text())
+            saved = json.loads((config.METRICS_DIR / f"{name}_{period}.json").read_text(encoding="utf-8"))
             for k in ("mean_daily_return", "std_daily_return", "sharpe_ratio", "max_drawdown",
                       "cumulative_return"):
                 assert np.isclose(m[k], saved[k], rtol=0, atol=1e-12), (name, period, k)
@@ -82,7 +82,7 @@ def main() -> None:
             f"### {period.capitalize()} period ({first[0].date()} to {first[-1].date()}, "
             f"{len(first)} days)\n\nNet of {config.TRANSACTION_COST_BPS:g} bps one-way costs; "
             "uninvested cash earns 13-week T-bills; Sharpe/Sortino in excess of T-bills.\n\n"
-            + md.to_markdown() + "\n")
+            + md.to_markdown() + "\n", encoding="utf-8")
         print(f"\n=== {period}\n" + md[["Mean daily", "Std daily", "Ann. mean", "Ann. std (vol)",
                                           "CAGR", "Max DD", "Sharpe"]].to_string())
 
@@ -94,7 +94,7 @@ def main() -> None:
     ranks_md = ranks.astype(str) + " (" + beats + ")"
     (OUT / "ranks.md").write_text(
         "### Sharpe rank among the six strategies (beats buy-and-hold Sharpe?)\n\n"
-        + ranks_md.to_markdown() + "\n")
+        + ranks_md.to_markdown() + "\n", encoding="utf-8")
     print("\n=== Sharpe ranks\n" + ranks_md.to_string())
 
     # ---- test-period details -------------------------------------------------
@@ -118,7 +118,7 @@ def main() -> None:
     (OUT / "test_details.md").write_text(
         "### Test period: uncertainty, the 2022 bear market and costs\n\n" + det.to_markdown()
         + "\n\n### Test period: calendar-year returns\n\n"
-        + years.map(lambda v: f"{v:+.1%}").to_markdown() + "\n")
+        + years.map(lambda v: f"{v:+.1%}").to_markdown() + "\n", encoding="utf-8")
     print("\n=== test details\n" + det.to_string() + "\n\n" + years.map(lambda v: f"{v:+.1%}").to_string())
     print(f"\nwrote {OUT}")
 

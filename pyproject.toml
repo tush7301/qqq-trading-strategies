@@ -19,7 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 nn = ["torch>=2.2"]          # research only (notebooks/02_neural_net/nn_lstm.py); Slot 2 itself is pure NumPy
-dev = ["pytest>=8", "jupyter", "ruff"]
+dev = ["pytest>=8", "jupyter", "ruff", "markdown>=3.5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

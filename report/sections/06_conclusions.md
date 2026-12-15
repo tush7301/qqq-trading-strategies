@@ -17,7 +17,7 @@ We asked whether a systematic strategy could offer a better trade-off between re
 1. **Risk reduction is the robust benefit.** Strategies that hold less QQQ when volatility rises or trends turn down cut drawdowns in every period we tested. Higher return or higher Sharpe ratio was not robust.
 2. **Volatility matters more than direction.** Our most effective ingredient was scaling exposure to recent volatility, an idea supported by the research literature. The neural network discovered it independently. Predicting whether tomorrow's price rises or falls was barely better than chance for every model we tried.
 3. **Past rankings are a poor guide.** The best strategy on validation came last on test, and the worst came first. A three-year window dominated by one market regime cannot reliably identify the best strategy.
-4. **Combining beats choosing.** Because we could not reliably tell which strategy was best, an equal-weight ensemble that holds all of them was the most dependable choice. It never came first or last, and it beat buy-and-hold in every period.
+4. **Combining beats choosing.** Because we could not reliably tell which strategy was best, an equal-weight ensemble that holds all of them was the most dependable choice. It was never worse than third of six, and it beat buy-and-hold in every period.
 5. **Process matters.** Fixing the rules before seeing results, keeping a separate validation period, and opening the test period only once were essential. Without them, the ML classifier's validation result would have been reported as the headline, and it did not hold up.
 
 ### General limitations

@@ -20,7 +20,7 @@ This section compares all six strategies and buy-and-hold on the same footing. T
 
 The exception is the **ML classifier**. It stayed almost fully invested (96% on average) and did no better than buy-and-hold on any measure.
 
-Figure 5.1 (`results/figures/risk_return_test.png`) plots each strategy's annual return against its volatility. All six strategies except the classifier sit **up and to the left** of buy-and-hold, with similar return and less risk.
+Figure 5.1 (`results/figures/risk_return_test.png`) plots each strategy's annual return against its volatility. Four strategies (moving average, neural network, ensemble and mean reversion) sit **to the left of buy-and-hold at about the same height**: similar return for less risk, with the moving average slightly higher. Momentum has the least risk but also clearly less return, and the classifier sits close to buy-and-hold.
 
 ### 5.2 The 2022 bear market
 The test period opened with QQQ's worst year in our sample after 2008, a 33% loss driven by rising interest rates. That year separates the strategies most clearly.

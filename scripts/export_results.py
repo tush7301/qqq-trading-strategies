@@ -42,7 +42,7 @@ COLS = ["mean_daily_return", "std_daily_return", "annualized_mean_return", "annu
 def export(strategy_name: str, label: str, params: dict) -> Path:
     out = config.RESULTS / "strategies" / strategy_name / label
     out.mkdir(parents=True, exist_ok=True)
-    prices = load_prices(source="csv")
+    prices = load_prices(source="csv", end=config.VALIDATION_END)
     strat = REGISTRY[strategy_name](**params)
     res = backtest_strategy(strat, prices)
     bh = backtest_strategy(BuyAndHold(), prices)

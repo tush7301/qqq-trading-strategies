@@ -1,0 +1,11 @@
+{
+  "method": "vote",
+  "min_votes": 3,
+  "members": [
+    "ma_crossover",
+    "neural_net",
+    "mean_reversion",
+    "momentum_vol_target",
+    "ml_classifier"
+  ]
+}

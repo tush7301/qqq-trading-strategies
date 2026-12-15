@@ -1,0 +1,35 @@
+{
+  "mean_daily_return": 0.0009320825976069666,
+  "std_daily_return": 0.009329623169117346,
+  "annualized_mean_return": 0.2348848145969556,
+  "annualized_return": 0.250819090527977,
+  "annualized_volatility": 0.1481031763885848,
+  "sharpe_ratio": 1.532083375714275,
+  "sortino_ratio": 2.1579783262285126,
+  "cumulative_return": 0.9587057375466808,
+  "max_drawdown": -0.16205418373398228,
+  "calmar_ratio": 1.5477483194121386,
+  "hit_rate": 0.5997357992073976,
+  "n_days": 757,
+  "n_position_changes": 27,
+  "avg_holding_days": 28.037037037037038,
+  "exposure": 0.737784268333231,
+  "pct_days_long": 1.0,
+  "pct_days_short": 0.0,
+  "annual_turnover": 1.1347790490051437,
+  "params": {
+    "mode": "sharpe",
+    "lags": 20,
+    "hidden": [
+      32,
+      16
+    ],
+    "threshold": 0.5,
+    "turnover_bps": 25.0,
+    "band": 0.1,
+    "scale": "vol",
+    "l2": 0.1,
+    "n_seeds": 5,
+    "seed": 42
+  }
+}

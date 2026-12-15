@@ -1,0 +1,26 @@
+{
+  "mean_daily_return": 0.0005444123668994384,
+  "std_daily_return": 0.012082089499900726,
+  "annualized_mean_return": 0.1371919164586585,
+  "annualized_return": 0.1261393871442369,
+  "annualized_volatility": 0.19179722480857242,
+  "sharpe_ratio": 0.6524246473523413,
+  "sortino_ratio": 0.9356853913836122,
+  "cumulative_return": 4.263400569852137,
+  "max_drawdown": -0.4313655367242373,
+  "calmar_ratio": 0.2924187873285647,
+  "hit_rate": 0.588,
+  "n_days": 3523,
+  "n_position_changes": 53,
+  "avg_holding_days": 66.47169811320755,
+  "exposure": 0.9077490774907749,
+  "pct_days_long": 0.9077490774907749,
+  "pct_days_short": 0.0,
+  "annual_turnover": 3.7910871416406473,
+  "params": {
+    "model": "logistic",
+    "horizon": 5,
+    "threshold": 0.5,
+    "seed": 42
+  }
+}

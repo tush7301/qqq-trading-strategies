@@ -51,7 +51,7 @@ def format_table(df: pd.DataFrame) -> pd.DataFrame:
 def save_table(df: pd.DataFrame, path_stem: Path, title: str = "") -> None:
     df.to_csv(path_stem.with_suffix(".csv"))
     md = format_table(df).to_markdown()
-    path_stem.with_suffix(".md").write_text((f"### {title}\n\n" if title else "") + md + "\n")
+    path_stem.with_suffix(".md").write_text((f"### {title}\n\n" if title else "") + md + "\n", encoding="utf-8")
 
 
 def _style(ax, title):

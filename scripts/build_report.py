@@ -107,7 +107,7 @@ def toc(texts: list[str]) -> str:
 
 
 def build_html() -> Path:
-    texts = [(REPORT / "sections" / s).read_text() for s in SECTIONS]
+    texts = [(REPORT / "sections" / s).read_text(encoding="utf-8") for s in SECTIONS]
     cover = (
         f"<div class='cover'><h1>{TITLE}</h1><div class='sub'>{SUBTITLE}</div>"
         f"<div class='meta'><b>{COURSE}</b><br>Team: {', '.join(TEAM)}<br>"
@@ -117,7 +117,7 @@ def build_html() -> Path:
     html = (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>{TITLE}</title>"
             f"<style>{CSS}</style></head><body>{body}</body></html>")
     out = REPORT / f"{OUT_STEM}.html"
-    out.write_text(html)
+    out.write_text(html, encoding="utf-8")
     return out
 
 

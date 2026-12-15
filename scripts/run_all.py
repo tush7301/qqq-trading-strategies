@@ -64,7 +64,7 @@ def main(include_test: bool, source: str) -> None:
             m = res.slice(start, end).metrics()
             table[name] = m
             payload = m | {"params": positions[name][0].params()}
-            (config.METRICS_DIR / f"{name}_{period}.json").write_text(json.dumps(payload, indent=2))
+            (config.METRICS_DIR / f"{name}_{period}.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
         lb = comparison_table(table)
         save_table(lb, config.METRICS_DIR / f"leaderboard_{period}", f"Leaderboard - {period}")
         rets = {n: r.slice(start, end).returns for n, r in results.items()}
@@ -92,7 +92,7 @@ def main(include_test: bool, source: str) -> None:
     cs = pd.DataFrame(rows).T
     cs.to_csv(config.METRICS_DIR / "cost_sensitivity_validation.csv")
     (config.METRICS_DIR / "cost_sensitivity_validation.md").write_text(
-        "### Validation Sharpe vs one-way transaction cost\n\n" + cs.round(2).to_markdown() + "\n")
+        "### Validation Sharpe vs one-way transaction cost\n\n" + cs.round(2).to_markdown() + "\n", encoding="utf-8")
     print(f"\nWrote results to {config.RESULTS}")
 
 

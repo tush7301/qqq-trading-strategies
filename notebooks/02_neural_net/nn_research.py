@@ -310,7 +310,7 @@ def main(with_lstm: bool, validation_only: bool = False) -> None:
         cfg = _cfg_from_row(row)
         disp[fam] = seed_dispersion(cfg, prices)
         log(f"Seed dispersion {fam}: {disp[fam]}")
-    (OUT / "seed_dispersion.json").write_text(json.dumps(disp, indent=2))
+    (OUT / "seed_dispersion.json").write_text(json.dumps(disp, indent=2), encoding="utf-8")
 
     return run_validation(best, prices, log, lines)
 
@@ -376,7 +376,7 @@ def run_validation(best, prices, log, lines, log_name="log.txt") -> None:
            "val_changes": v["validation"]["n_position_changes"]}
     pd.DataFrame({"C_v2b_scaled (post-hoc)": row}).T.to_csv(OUT / "v2b_scaled_posthoc.csv")
     log(f"\nv2b (post-hoc rescaling): {row}")
-    (OUT / log_name).write_text("\n".join(lines) + "\n")
+    (OUT / log_name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     _ = a_row
 
 

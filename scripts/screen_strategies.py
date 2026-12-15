@@ -263,7 +263,7 @@ def main() -> None:
     for title, df in sections:
         print(f"\n=== {title} ===\n{df.to_string()}")
         md.append(f"\n### {title}\n\n{df.to_markdown()}\n")
-    (OUT_DIR / "strategy_screen.md").write_text("".join(md))
+    (OUT_DIR / "strategy_screen.md").write_text("".join(md), encoding="utf-8")
     print(f"\nWrote {OUT_DIR / 'strategy_screen.md'}")
 
 

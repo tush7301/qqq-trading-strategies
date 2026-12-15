@@ -1,0 +1,43 @@
+commit: 730408cd78cca64ce9ddd69338f8eee5d4c586f9
+run at: 2026-12-15T06:09:39Z
+command: python scripts/run_all.py --include-test
+
+  ran      buy_and_hold         {}
+  ran      ma_crossover         {'short_window': 50, 'long_window': 250, 'ma_type': 'sma', 'band': 0.0, 'allow_short': False, 'reentry_window': 50, 'vol_target': 'train', 'vol_window': 20, 'vol_band': 0.1}
+  ran      neural_net           {'mode': 'sharpe', 'lags': 20, 'hidden': [32, 16], 'threshold': 0.5, 'turnover_bps': 25.0, 'band': 0.1, 'scale': 'vol', 'l2': 0.1, 'n_seeds': 5, 'seed': 42}
+  ran      mean_reversion       {'rsi_window': 3, 'entry': 15.0, 'exit': 60.0, 'trend_filter': None, 'max_hold': None}
+  ran      momentum_vol_target  {'lookback': 126, 'skip': 0, 'target_vol': 0.15, 'vol_window': 20, 'allow_short': False, 'mode': 'combined'}
+  ran      ml_classifier        {'model': 'logistic', 'horizon': 5, 'threshold': 0.5, 'seed': 42}
+  ran      ensemble             {'method': 'mean', 'min_votes': 3, 'members': ['ma_crossover', 'neural_net', 'mean_reversion', 'momentum_vol_target', 'ml_classifier']}
+
+=== train ===
+                     annualized_return  annualized_volatility  sharpe_ratio  max_drawdown  cumulative_return
+ensemble                         0.111                  0.129         0.786        -0.269              3.352
+ma_crossover                     0.121                  0.148         0.765        -0.268              3.939
+neural_net                       0.121                  0.159         0.723        -0.392              3.952
+momentum_vol_target              0.093                  0.119         0.709        -0.183              2.473
+ml_classifier                    0.126                  0.192         0.652        -0.431              4.263
+mean_reversion                   0.077                  0.120         0.575        -0.213              1.813
+buy_and_hold                     0.111                  0.202         0.564        -0.534              3.379
+
+=== validation ===
+                     annualized_return  annualized_volatility  sharpe_ratio  max_drawdown  cumulative_return
+ml_classifier                    0.363                  0.178         1.783        -0.132              1.534
+neural_net                       0.251                  0.148         1.532        -0.162              0.959
+ensemble                         0.225                  0.134         1.524        -0.111              0.838
+ma_crossover                     0.281                  0.178         1.435        -0.190              1.106
+buy_and_hold                     0.379                  0.249         1.385        -0.286              1.628
+momentum_vol_target              0.167                  0.143         1.092        -0.147              0.589
+mean_reversion                   0.066                  0.094         0.638        -0.072              0.211
+
+=== test ===
+                     annualized_return  annualized_volatility  sharpe_ratio  max_drawdown  cumulative_return
+mean_reversion                   0.124                  0.133         0.656        -0.142              0.756
+ensemble                         0.126                  0.150         0.608        -0.170              0.768
+ma_crossover                     0.136                  0.172         0.603        -0.192              0.846
+neural_net                       0.127                  0.188         0.524        -0.265              0.778
+momentum_vol_target              0.101                  0.130         0.509        -0.142              0.589
+buy_and_hold                     0.128                  0.232         0.469        -0.348              0.786
+ml_classifier                    0.117                  0.227         0.432        -0.358              0.706
+
+Wrote results to /Users/tush7301/Desktop/qqq-trading-strategies/results

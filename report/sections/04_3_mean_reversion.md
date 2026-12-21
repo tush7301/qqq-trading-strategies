@@ -12,7 +12,7 @@ At the close of each day *t*, using dividend-adjusted prices only:
   - a **trend filter**: only enter when price is above its 200-day average
   - a **time stop** (`max_hold`): exit after a fixed number of days even if RSI has not recovered
 
-**Parameter selection** (`notebooks/03_mean_reversion/tuning_mean_reversion.ipynb`), following the same protocol as Slot 1:
+**Parameter selection** (`notebooks/03_mean_reversion/tuning_mean_reversion.ipynb`), following the same steps as the moving-average strategy (§4.1):
 1. **Grid on train:** RSI window × entry × exit, with and without the trend filter. We picked the centre of the most stable region, the best average Sharpe over each complete 3×3 entry × exit neighbourhood within an RSI window, not the single best cell.
 2. **Time stop on train.** It never improved results and was dropped; we report it as a negative result.
 3. **Robustness on train and validation:** cost sensitivity, trade statistics and year-by-year returns. The volatility cap used in other slots was not applied, because a strategy that is invested only 10–20% of the time has little exposure to scale down.
@@ -22,7 +22,7 @@ One deviation from the protocol is recorded in the notebook. The first version o
 **Final configuration:** RSI(3), enter below 15, exit above 60, no trend filter, no time stop.
 
 ### Results
-**Table 4.3a: Slot 3 vs buy-and-hold** (5 bps costs; Sharpe in excess of T-bills)
+**Table 4.3.1: Mean-reversion strategy vs buy-and-hold** (5 bps costs; Sharpe in excess of T-bills)
 
 | | Period | Mean daily | Std daily | Ann. mean | Ann. vol | CAGR | Cum. return | Max DD | Sharpe |
 |---|---|---|---|---|---|---|---|---|---|
@@ -33,11 +33,11 @@ One deviation from the protocol is recorded in the notebook. The first version o
 | **RSI(3) 15/60 (final)** | Validation | 0.027% | 0.59% | 6.8% | 9.4% | 6.6% | 21% | **−7.2%** | 0.64 |
 | Buy & hold | Validation | 0.140% | 1.57% | 35.3% | 24.9% | **37.9%** | **163%** | −28.6% | **1.38** |
 
-**Mean reversion delivers a very different return profile from the other strategies.** It is invested on only 17.5% of training days and 9.9% of validation days, so its volatility is around 10% and its drawdowns are small. On train its Sharpe ratio matches buy-and-hold (0.58 vs 0.56) with less than half the drawdown. It made money in 15 of the 17 development years; the only losing years were 2008 (−2.2%, against −41.7% for buy-and-hold) and 2018 (−0.1%). On validation, however, it badly trails buy-and-hold (Sharpe 0.64 vs 1.38, and 6.6% a year against 37.9%). In a strong bull market, a strategy that sits in T-bills 90% of the time cannot keep up.
+**Mean reversion delivers a very different return profile from the other strategies.** It is invested on only 17.5% of training days and 9.9% of validation days, so its volatility is low (12.0% on train, 9.4% on validation) and its drawdowns are small. On train its Sharpe ratio matches buy-and-hold (0.58 vs 0.56) with less than half the drawdown. It made money in 15 of the 17 development years; the only losing years were 2008 (−2.2%, against −41.7% for buy-and-hold) and 2018 (−0.1%). On validation, however, it badly trails buy-and-hold (Sharpe 0.64 vs 1.38, and 6.6% a year against 37.9%). In a strong bull market, a strategy that sits in T-bills 90% of the time cannot keep up.
 
 **Trades.** On train the strategy made 115 round trips, held for about 5 days each. 79% of them were profitable, with an average gain of +0.9% per trade and a worst trade of −7.1%. This is the classic mean-reversion profile: many small wins and occasional larger losses.
 
-**Table 4.3b: Behaviour in market stress** (cumulative return; average position in brackets)
+**Table 4.3.2: Behaviour in market stress** (cumulative return; average position in brackets)
 
 | Episode | Mean reversion | Buy & hold |
 |---|---|---|
@@ -53,7 +53,7 @@ Because it only buys after sharp drops and sells into the bounce, the strategy l
 
 ### Strengths, weaknesses and limitations
 **Strengths.**
-- It has the smallest drawdowns and the lowest volatility of our five strategies, and it is positive in almost every year.
+- It has the smallest drawdown and the lowest volatility of our five strategies on validation, and the second-smallest of each on train (after momentum, §4.4). It is positive in almost every year.
 - It behaves differently from the trend strategies: it buys sell-offs that the trend strategies avoid. This makes it a natural diversifier.
 - The rules are simple, and a high win rate makes it easy to follow in practice.
 
@@ -68,9 +68,9 @@ Because it only buys after sharp drops and sells into the bounce, the strategy l
 3. **The result is narrow in one direction.** Performance holds up when the entry and exit levels change, but not when the RSI window changes.
 4. **Costs.** At realistic costs above 10 bps one way, most of the edge disappears.
 
-*Figures:* 4.5 Train Sharpe grid: `notebooks/03_mean_reversion/figures/mr_heatmap_train_sharpe.png` · 4.6 Growth of $1 with crash close-ups: `notebooks/03_mean_reversion/figures/mr_equity_and_crashes.png` · 4.7 Drawdowns: `notebooks/03_mean_reversion/figures/mr_drawdowns.png`
+![Figure 4.3.1: Training-period Sharpe ratio across the parameter grid](../../notebooks/03_mean_reversion/figures/mr_heatmap_train_sharpe.png)
 
-![Figure 4.6](../../notebooks/03_mean_reversion/figures/mr_equity_and_crashes.png)
+![Figure 4.3.2: Growth of $1, with crash close-ups](../../notebooks/03_mean_reversion/figures/mr_equity_and_crashes.png)
 
 ### References
 - Connors, L. and Alvarez, C. (2008). *Short Term Trading Strategies That Work*. TradingMarkets Publishing.

@@ -54,7 +54,10 @@ code { font-family: Menlo, Consolas, monospace; font-size: 8.5pt; background: #f
 pre { background: #f5f5f5; padding: 8pt; font-size: 8pt; border-radius: 3px; break-inside: avoid;
       white-space: pre-wrap; }
 pre code { background: none; padding: 0; }
-img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; break-inside: avoid; }
+img { display: block; max-width: 100%; max-height: 10cm; margin: 10pt auto 4pt; }
+figure { margin: 0 0 10pt; break-inside: avoid; }
+figcaption { font-family: Helvetica, Arial, sans-serif; font-size: 8.5pt; text-align: center;
+             color: #333; }
 .cover { height: 21cm; display: flex; flex-direction: column; justify-content: center; }
 .cover .sub { font-size: 13pt; color: #444; margin-bottom: 28pt; }
 .cover .meta { font-family: Helvetica, Arial, sans-serif; font-size: 10.5pt; line-height: 1.7; }
@@ -93,7 +96,10 @@ def section_html(text: str) -> str:
     # images and links in sections are written relative to report/sections/
     text = re.sub(r"\]\(\.\./\.\./", "](../", text)
     text = github_to_python_markdown(text)
-    return markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    html = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    # an image on its own line becomes a figure, with its alt text as the visible caption
+    return re.sub(r'<p><img alt="([^"]*)" src="([^"]*)" ?/?></p>',
+                  r'<figure><img alt="\1" src="\2"><figcaption>\1</figcaption></figure>', html)
 
 
 def toc(texts: list[str]) -> str:

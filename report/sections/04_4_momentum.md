@@ -22,7 +22,7 @@ As in all slots, the position chosen at the close of *t* earns the return from *
 **Final configuration:** 126-day lookback, no skip, 15% volatility target, 20-day volatility window, long/flat.
 
 ### Results
-**Table 4.4: Slot 4 vs buy-and-hold** (5 bps costs; Sharpe in excess of T-bills)
+**Table 4.4.1: Momentum strategy vs buy-and-hold** (5 bps costs; Sharpe in excess of T-bills)
 
 | | Period | Mean daily | Std daily | Ann. mean | Ann. vol | CAGR | Cum. return | Max DD | Sharpe |
 |---|---|---|---|---|---|---|---|---|---|
@@ -37,7 +37,7 @@ As in all slots, the position chosen at the close of *t* earns the return from *
 
 **On train, the combined strategy has the best risk profile of any variant.** Its volatility is 11.9% against 20.2% for buy-and-hold, and its worst drawdown is −18.3% against −53.4%, with a higher Sharpe ratio (0.71 vs 0.56). The cost is a lower return (9.3% vs 11.1% a year). **On validation it trails buy-and-hold on Sharpe (1.09 vs 1.38)**, although it still halves the drawdown. The momentum signal was out of the market during parts of the 2019–2021 rally and never got the time back. The controls show where the value comes from: volatility targeting alone was the strongest variant on validation (Sharpe 1.48), while the momentum signal alone had a *larger* validation drawdown than buy-and-hold (−32.7%).
 
-**Table 4.5: Behaviour in market stress** (cumulative return; average position in brackets)
+**Table 4.4.2: Behaviour in market stress** (cumulative return; average position in brackets)
 
 | Episode | Combined | Buy & hold |
 |---|---|---|
@@ -53,7 +53,7 @@ In slow bear markets the strategy works as intended: during the 2008 crisis it a
 
 ### Strengths, weaknesses and limitations
 **Strengths.**
-- It has the lowest volatility and the smallest training-period drawdown of our five strategies.
+- It has the lowest volatility and the smallest drawdown of our five strategies on train.
 - It avoided most of the 2008 crisis.
 - It is simple, with only two meaningful parameters, and it is cheap to trade.
 
@@ -65,12 +65,12 @@ In slow bear markets the strategy works as intended: during the 2008 crisis it a
 **Limitations.**
 1. **The Sharpe differences are not statistically significant.** The 95% block-bootstrap interval for the combined strategy's validation Sharpe is [0.01, 2.25], against [0.29, 2.68] for buy-and-hold. The robust finding is the lower volatility and drawdown.
 2. **The signal adds little beyond volatility targeting.** Volatility targeting alone matched the combined strategy's train Sharpe (0.70 vs 0.71) and beat it on validation (1.48 vs 1.09). The momentum signal's main contribution is cutting the train drawdown from −30.4% to −18.3%.
-3. **Overlap with Slot 1.** The final moving-average strategy (§4.1) also uses a volatility cap. The two strategies differ in their trend signal (moving-average crossover with fast re-entry, against a six-month return), and the comparison in Section 5 should be read in that light.
+3. **Overlap with the moving-average strategy.** The final moving-average strategy (§4.1) also uses a volatility cap. The two strategies differ in their trend signal (moving-average crossover with fast re-entry, against a six-month return), and the comparison in Section 5 should be read in that light.
 4. **The validation period has little power to tell settings apart.** In a three-year bull market, any strategy that steps out of the market looks worse. The choice rests mainly on the 14-year training period, which includes real bear markets.
 
-*Figures:* 4.9 Train Sharpe by lookback and skip: `notebooks/04_momentum_vol_target/figures/heatmap_train_sharpe.png` · 4.10 Growth of $1 with crash close-ups: `notebooks/04_momentum_vol_target/figures/equity_and_crashes.png` · 4.11 Drawdowns: `notebooks/04_momentum_vol_target/figures/drawdowns.png` · Results: `results/strategies/momentum_vol_target/`
+![Figure 4.4.1: Training-period Sharpe ratio by lookback and skip](../../notebooks/04_momentum_vol_target/figures/heatmap_train_sharpe.png)
 
-![Figure 4.10](../../notebooks/04_momentum_vol_target/figures/equity_and_crashes.png)
+![Figure 4.4.2: Growth of $1, with crash close-ups](../../notebooks/04_momentum_vol_target/figures/equity_and_crashes.png)
 
 ### References
 - Harvey, C. R., Hoyle, E., Korgaonkar, R., Rattray, S., Sargaison, M. and Van Hemert, O. (2018). The impact of volatility targeting. *Journal of Portfolio Management*, 45(1), 14–33.

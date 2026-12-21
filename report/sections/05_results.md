@@ -20,7 +20,7 @@ This section compares all six strategies and buy-and-hold on the same footing. T
 
 The exception is the **ML classifier**. It stayed almost fully invested (96% on average) and did no better than buy-and-hold on any measure.
 
-Figure 5.1 (`results/figures/risk_return_test.png`) plots each strategy's annual return against its volatility. Four strategies (moving average, neural network, ensemble and mean reversion) sit **to the left of buy-and-hold at about the same height**: similar return for less risk, with the moving average slightly higher. Momentum has the least risk but also clearly less return, and the classifier sits close to buy-and-hold.
+Figure 5.1 plots each strategy's annual return against its volatility. Four strategies (moving average, neural network, ensemble and mean reversion) sit **to the left of buy-and-hold at about the same height**: similar return for less risk, with the moving average slightly higher. Momentum has the least risk but also clearly less return, and the classifier sits close to buy-and-hold.
 
 ### 5.2 The 2022 bear market
 The test period opened with QQQ's worst year in our sample after 2008, a 33% loss driven by rising interest rates. That year separates the strategies most clearly.
@@ -89,11 +89,13 @@ Two lessons follow. First, a three-year validation window dominated by one marke
 | 5 ML classifier | 0.43 | [−0.21, 1.39] | 0.44 / 0.43 / 0.41 |
 | 6 Ensemble | 0.61 | [−0.01, 1.54] | 0.63 / 0.59 / 0.55 |
 
-- **The Sharpe ratio differences are not statistically significant.** Every interval overlaps buy-and-hold's. With under five years of data, a gap of 0.1–0.2 in Sharpe ratio cannot be distinguished from luck. Mean reversion is the only strategy whose interval excludes zero, because its returns were the steadiest.
+- **The Sharpe ratio differences are not statistically significant.** Every interval overlaps buy-and-hold's. With under five years of data, a gap of 0.1–0.2 in Sharpe ratio cannot be distinguished from luck. Mean reversion is the only strategy whose interval excludes zero, but its interval also overlaps all the others.
 - **The reduction in risk is much more robust than the gain in Sharpe ratio.** The lower volatility and smaller drawdowns follow directly from holding less QQQ when markets are turbulent, and they appear in every period and for almost every strategy.
 - **Costs** barely affect the trend strategies, which trade gradually. They matter a great deal for mean reversion, which trades about 16 times its capital a year: at 20 bps one-way its edge over buy-and-hold disappears (0.48 vs 0.47).
 
-*Figures:* 5.1 Risk vs return, test: `results/figures/risk_return_test.png` · 5.2 Growth of $1, test: `results/figures/equity_test.png` · 5.3 Drawdowns, test: `results/figures/drawdown_test.png` · 5.4 Growth of $1, 2005–2026: `results/figures/equity_all.png`
+![Figure 5.1: Risk and return of each strategy, test period](../../results/figures/risk_return_test.png)
 
-![Figure 5.1](../../results/figures/risk_return_test.png)
-![Figure 5.2](../../results/figures/equity_test.png)
+![Figure 5.2: Growth of $1, test period](../../results/figures/equity_test.png)
+
+![Figure 5.3: Drawdowns, test period](../../results/figures/drawdown_test.png)
+

@@ -39,7 +39,7 @@ Rather than hand-crafting a single trading rule, we let a statistical model lear
 **Final configuration:** logistic regression, 5-day target, 0.50 threshold.
 
 ### Results
-**Table 4.6: Slot 5 vs buy-and-hold** (5 bps costs; Sharpe in excess of T-bills)
+**Table 4.5.1: ML-classifier strategy vs buy-and-hold** (5 bps costs; Sharpe in excess of T-bills)
 
 | | Period | Mean daily | Std daily | Ann. mean | Ann. vol | CAGR | Cum. return | Max DD | Sharpe |
 |---|---|---|---|---|---|---|---|---|---|
@@ -58,7 +58,7 @@ Rather than hand-crafting a single trading rule, we let a statistical model lear
 
 So the model learned "stay invested while the medium-term trend is up, but step aside after sharp short-term run-ups or when volatility spikes".
 
-**Table 4.7: Behaviour in market stress** (cumulative return; average position in brackets)
+**Table 4.5.2: Behaviour in market stress** (cumulative return; average position in brackets)
 
 | Episode | Classifier | Buy & hold |
 |---|---|---|
@@ -67,7 +67,7 @@ So the model learned "stay invested while the medium-term trend is up, but step 
 | COVID crash (20 Feb – 23 Mar 2020) | **−5.0%** (0.35) | −27.9% |
 | COVID crash and rebound (20 Feb – 31 Dec 2020) | **+35.7%** (0.67) | +33.1% |
 
-Table 4.7 explains the validation result. **Most of the classifier's validation advantage comes from one episode.** It cut exposure to about a third during the COVID crash, losing 5% against 28%, and re-entered in time for the rebound. In slower sell-offs it stayed mostly invested: in 2008 it was 89% invested and lost 39%, and in Q4 2018 it did slightly worse than buy-and-hold.
+Table 4.5.2 explains the validation result. **Most of the classifier's validation advantage comes from one episode.** It cut exposure to about a third during the COVID crash, losing 5% against 28%, and re-entered in time for the rebound. In slower sell-offs it stayed mostly invested: in 2008 it was 89% invested and lost 39%, and in Q4 2018 it did slightly worse than buy-and-hold.
 
 **Robustness.** Costs barely matter, because the strategy trades rarely (53 position changes over 14 years of training). Validation Sharpe moves from 1.81 to 1.72 as one-way costs rise from 0 to 20 bps.
 
@@ -89,9 +89,9 @@ Table 4.7 explains the validation result. **Most of the classifier's validation 
 3. **Weak prediction is consistent with the research.** Our literature screen (Appendix) found next-day direction prediction from price data to be close to a coin flip, and the 5-day horizon is only marginally better. The test period (2022 onward) is the real check.
 4. **Small search.** Only 12 settings were tried, with default model capacity. That limits overfitting, but it leaves feature selection and regularization unexplored.
 
-*Figures:* 4.12 Walk-forward search: `notebooks/05_ml_classifier/training_search.png` · 4.13 Growth of $1: `results/strategies/ml_classifier/tuned/equity.png` · 4.14 Drawdowns: `results/strategies/ml_classifier/tuned/drawdown.png` · Full search log: `notebooks/05_ml_classifier/tuning_results.json`
+![Figure 4.5.1: Walk-forward search inside the training period](../../notebooks/05_ml_classifier/training_search.png)
 
-![Figure 4.13](../../results/strategies/ml_classifier/tuned/equity.png)
+![Figure 4.5.2: Growth of $1, train and validation (validation shaded)](../../results/strategies/ml_classifier/tuned/equity.png)
 
 ### References
 - Gu, S., Kelly, B. and Xiu, D. (2020). Empirical asset pricing via machine learning. *Review of Financial Studies*, 33(5), 2223–2273.

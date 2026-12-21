@@ -18,7 +18,10 @@ code { font-family: Menlo, Consolas, monospace; font-size: 8.5pt; background: #f
 pre { background: #f5f5f5; padding: 8pt; font-size: 8pt; border-radius: 3px; break-inside: avoid;
       white-space: pre-wrap; }
 pre code { background: none; padding: 0; }
-img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; break-inside: avoid; }
+img { display: block; max-width: 100%; max-height: 10cm; margin: 10pt auto 4pt; }
+figure { margin: 0 0 10pt; break-inside: avoid; }
+figcaption { font-family: Helvetica, Arial, sans-serif; font-size: 8.5pt; text-align: center;
+             color: #333; }
 .cover { height: 21cm; display: flex; flex-direction: column; justify-content: center; }
 .cover .sub { font-size: 13pt; color: #444; margin-bottom: 28pt; }
 .cover .meta { font-family: Helvetica, Arial, sans-serif; font-size: 10.5pt; line-height: 1.7; }
@@ -94,7 +97,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li><strong>Assess</strong> the strengths, weaknesses and limitations of each strategy (each part of Section 4, and Section 6).</li>
 </ol>
 <h3>Summary of findings</h3>
-<p>Out of sample, <strong>five of the six strategies beat buy-and-hold on risk-adjusted return</strong> (Sharpe ratio) and cut its maximum drawdown roughly in half, while earning similar annual returns (10–14% against 12.8%). The ranking of strategies did <strong>not</strong> carry over from one period to the next. The strategy that looked best on validation (the ML classifier) came last on test, and the one that looked worst (mean reversion) came first. The <strong>equal-weight ensemble</strong> was the only strategy in the top three in every period. The robust benefit of these strategies is <strong>risk reduction</strong>. Their Sharpe ratio differences are within statistical noise.</p>
+<p>Out of sample, <strong>five of the six strategies beat buy-and-hold on risk-adjusted return</strong> (Sharpe ratio) while earning similar annual returns (10–14% against 12.8%). Four of them cut its maximum drawdown by 45–59%, and the neural network cut it by 24%. The ranking of strategies did <strong>not</strong> carry over from one period to the next. The strategy that looked best on validation (the ML classifier) came last on test, and the one that looked worst (mean reversion) came first. The <strong>equal-weight ensemble</strong> was the only strategy in the top three in every period. The robust benefit of these strategies is <strong>risk reduction</strong>. Their Sharpe ratio differences are within statistical noise.</p>
 <h3>Structure of the report</h3>
 <ul>
 <li><strong>Section 2:</strong> the data</li>
@@ -340,30 +343,31 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <h3>Development protocol and the single test</h3>
 <p>How the data was used matters as much as the code. Overfitting to the evaluation period is a subtler form of look-ahead bias.</p>
 <ul>
-<li><strong>Rules before results.</strong> Each strategy's parameter search and its selection rule were written down before the results were seen, and are recorded in its notebook (§4.1–4.6). Deviations are reported where they happened (§4.2, §4.3).</li>
-<li><strong>Train to search, validation to choose.</strong> Parameters were searched on train, often by walk-forward testing inside it. Only a few shortlisted candidates were evaluated on validation.</li>
-<li><strong>One test run.</strong> The 2022–2026 period was evaluated <strong>exactly once</strong>, with <code>python scripts/run_all.py --include-test</code>, after every strategy had been finalized and merged. Its output is committed unchanged, together with a log of the run. No parameter was changed afterwards.</li>
+<li><strong>Written selection rules.</strong> Each strategy's parameter search and selection rule are recorded in its notebook (§4.1–4.6). The rules limit how far results could steer the choices, but they were not all written blind. Exploratory runs on train and validation shaped the moving-average design (§4.1), and the neural network and mean-reversion searches had deviations of their own (§4.2, §4.3).</li>
+<li><strong>Train to search, validation to choose.</strong> Parameters were searched on train, often by walk-forward testing inside it. Each final search took only a few shortlisted candidates to validation. <strong>Validation is still not a clean holdout:</strong> besides the exploratory runs above, an early literature screen (Appendix) reported validation results for textbook versions of several strategies. Validation results should therefore be read as development results. Only the test period is out of sample.</li>
+<li><strong>One test run.</strong> The 2022–2026 period was evaluated <strong>exactly once</strong>, with <code>python scripts/run_all.py --include-test</code>, after every strategy had been finalized and merged. Its output is committed unchanged, together with a log of the run. No parameter was changed afterwards. The same command was later repeated in a fresh copy of the repository, only to confirm that it reproduces the committed output.</li>
 </ul><h2>4.1 Strategy 1: Moving-average crossover</h2>
 <h3>Idea</h3>
-<p>Moving-average rules are among the oldest market-timing tools, and some of the most studied (Brock, Lakonishok and LeBaron, 1992; Faber, 2007; Zakamulin, 2017). The intuition is simple. Equity indices trend, and the worst losses come in long bear markets that unfold over months rather than days. If the short-term average price is above the long-term average, the trend is up and we hold QQQ. If it is below, we move to cash and earn the Treasury-bill rate. The goal is not to beat the market every year. It is to sit out most of a prolonged decline such as 2008, at the cost of lagging at turning points and occasionally being whipsawed in sideways markets.</p>
+<p>Moving-average rules are among the oldest market-timing tools, and some of the most studied (Brock, Lakonishok and LeBaron, 1992; Faber, 2007; Zakamulin, 2018). The intuition is simple. Equity indices trend, and the worst losses come in long bear markets that unfold over months rather than days. If the short-term average price is above the long-term average, the trend is up and we hold QQQ. If it is below, we move to cash and earn the Treasury-bill rate. The goal is not to beat the market every year. It is to sit out most of a prolonged decline such as 2008, at the cost of lagging at turning points and occasionally being whipsawed in sideways markets.</p>
 <h3>Method</h3>
 <p>All signals use dividend-adjusted closing prices and trailing windows only. The position chosen at the close of day <em>t</em> is held from <em>t</em> to <em>t</em>+1, and the backtest engine applies that one-day lag, so the strategy cannot use same-day information it would not have had (Section 3). A position <em>p</em> ∈ [0, 1] is the fraction of capital in QQQ; the remaining 1 − <em>p</em> earns the 13-week T-bill rate. Every result is net of 5 bps one-way trading costs.</p>
-<p>We built the strategy in three steps. Each step was motivated by a weakness of the previous version and tuned only on the training period (2005–2018):</p>
+<p>We built the strategy in three steps. Each step was motivated by a weakness of the previous version, seen in the training <em>and validation</em> results (see "How independent is the validation result?" below):</p>
 <ul>
 <li><strong>v1, textbook crossover.</strong> Long when the 50-day simple moving average (SMA) is above the 200-day SMA ("golden cross"), otherwise flat.</li>
 <li><strong>v2, fast re-entry.</strong> v1 has one serious failure mode. After a fast, V-shaped crash, the slow averages take months to cross back up, so the strategy misses the rebound. v2 is therefore also long whenever the price is back above its 50-day average. The window pair was re-tuned at the same time (SMA 50/250).</li>
 <li><strong>v3, volatility cap.</strong> The position is scaled by min(1, σ* / σ̂ₜ), where σ̂ₜ is the annualized volatility of the last 20 daily returns. Volatility clusters, and crashes happen in high-volatility regimes, so cutting exposure when σ̂ₜ is high improves risk-adjusted returns (Moreira and Muir, 2017). The target σ* is set to <strong>QQQ's own realized volatility over the training period (20.2%)</strong>. Exposure is therefore only reduced when the market is more turbulent than usual, and never levered above 1. To avoid trading every day, the held size changes only when the trend signal changes or the target size drifts by more than 10 percentage points.</li>
 </ul>
-<p><strong>Parameter selection.</strong> Every selection rule was written down before any results were viewed (<code>notebooks/01_moving_average/tuning.ipynb</code>):</p>
+<p><strong>Parameter selection.</strong> The final parameters were chosen by a written procedure (<code>notebooks/01_moving_average/tuning.ipynb</code>):</p>
 <ol>
-<li>We searched a grid of 48 window pairs (short ∈ {1, 5, 10, 20, 50} × long ∈ {50, …, 250}, simple and exponential averages) on the training data (Figure 4.1).</li>
+<li>We searched a grid of 48 window pairs (short ∈ {1, 5, 10, 20, 50} × long ∈ {50, …, 250}, simple and exponential averages) on the training data (Figure 4.1.1).</li>
 <li>We picked the <strong>centre of the most stable region</strong> (the highest Sharpe averaged over each 3×3 neighbourhood) rather than the single best cell.</li>
 <li>We searched bands and re-entry windows on train, which left four candidates.</li>
-<li>We evaluated those four once on the validation period (2019–2021) and chose by Sharpe ratio with a drawdown constraint.</li>
+<li>We compared those four on the validation period (2019–2021) and chose by Sharpe ratio with a drawdown constraint. Near-ties went to the simpler model.</li>
 <li>The volatility cap was adopted only because it improved on the uncapped version on train <em>and</em> confirmed on validation.</li>
 </ol>
+<p><strong>How independent is the validation result?</strong> Not fully. Before writing this procedure we explored about 30 variants on both the training and validation periods: 11 before adding fast re-entry, and the rest, taken from the literature, before adding the volatility cap. Fast re-entry was added because v1 missed the 2020 rebound, which lies <em>inside</em> the validation period, and the volatility cap was the idea that had done best in that exploration. The procedure limited the final choice of parameters, but the design itself was informed by validation data. The validation figures for v2 and v3 are therefore optimistic. The test period (Section 5) played no part in any of these choices.</p>
 <h3>Results</h3>
-<p><strong>Table 4.1: Slot 1 vs buy-and-hold</strong> (5 bps costs; Sharpe and Sortino in excess of T-bills)</p>
+<p><strong>Table 4.1.1: Moving-average strategy vs buy-and-hold</strong> (5 bps costs; Sharpe and Sortino in excess of T-bills)</p>
 <table>
 <thead>
 <tr>
@@ -479,7 +483,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tbody>
 </table>
 <p><strong>The final strategy (v3) beats buy-and-hold on risk-adjusted return in both periods.</strong> On train it earned a higher compound return (12.1% vs 11.1% a year) with roughly three-quarters of the volatility (14.8% vs 20.2%) and half the maximum drawdown (−26.8% vs −53.4%). On validation it had a higher Sharpe ratio (1.44 vs 1.38) and a much smaller drawdown (−19.0% vs −28.6%). However, its return was lower (28.1% vs 37.9% a year), because a strategy that holds less in turbulent markets gives up some upside in a strong bull market. Its Sortino ratio is also higher in both periods (1.06 vs 0.80 on train, 1.98 vs 1.96 on validation).</p>
-<p><strong>Table 4.2: Behaviour in market stress</strong> (cumulative return over each window)</p>
+<p><strong>Table 4.1.2: Behaviour in market stress</strong> (cumulative return over each window)</p>
 <table>
 <thead>
 <tr>
@@ -521,7 +525,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tr>
 </tbody>
 </table>
-<p>Table 4.2 shows how each improvement works. In the slow-moving 2008 crisis every version avoided about half the loss. The COVID crash was too fast for any trend signal: neither crossover turned negative, so v1 and v2 stayed fully invested and took the full −27.9%. v3's volatility cap reacted to the spike in volatility instead, averaging about 54% exposure during the crash and cutting the loss by roughly a third. Re-entry let v2 capture the full rebound, while v1 sat in cash until May 2020 (Figure 4.2). The volatility cap is the reason v3 recovered more slowly than v2 after the crash: it kept exposure low until volatility subsided.</p>
+<p>Table 4.1.2 shows how each improvement works. In the slow-moving 2008 crisis every version avoided about half the loss. The COVID crash was too fast for any trend signal: neither crossover turned negative, so v1 and v2 stayed fully invested and took the full −27.9%. v3's volatility cap reacted to the spike in volatility instead, averaging about 54% exposure during the crash and cutting the loss by roughly a third. Re-entry let v2 capture the full rebound, while v1 sat in cash until May 2020 (Figure 4.1.2). The volatility cap is the reason v3 recovered more slowly than v2 after the crash: it kept exposure low until volatility subsided.</p>
 <p><strong>Robustness.</strong> Costs barely matter. The strategy trades about 2.7 times its capital per year, and the train Sharpe moves only from 0.77 to 0.74 as one-way costs rise from 0 to 20 bps (validation: 1.44 to 1.42). The choice of window pair matters less than the extra rules. Across the 48 plain crossovers on train, Sharpe ranged from 0.39 to 0.68, with a median of 0.56 (equal to buy-and-hold). Only 46% of them beat buy-and-hold. Long windows of 100 days or more were clearly better than 50 days (median 0.57 vs 0.41).</p>
 <h3>Strengths, weaknesses and limitations</h3>
 <p><strong>Strengths.</strong></p>
@@ -529,7 +533,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li>It is simple, transparent and cheap to trade.</li>
 <li>It cut the 2008 drawdown roughly in half.</li>
 <li>With the volatility cap, it delivered higher risk-adjusted returns than buy-and-hold in both development periods.</li>
-<li>The only data-driven parameter of the cap (σ*) comes from the training data, not from the results.</li>
+<li>The volatility target σ* is QQQ's own training-period volatility rather than a value picked for its performance.</li>
 </ul>
 <p><strong>Weaknesses.</strong></p>
 <ul>
@@ -541,7 +545,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <ol>
 <li><strong>The Sharpe differences are not statistically significant.</strong> 95% block-bootstrap confidence intervals are about ±0.5 (v3: [0.31, 1.28] on train, [0.33, 2.62] on validation; buy-and-hold: [0.12, 1.09] and [0.29, 2.68]), and they overlap heavily. The lower volatility and drawdowns are more robust than the Sharpe difference itself.</li>
 <li><strong>The validation period could barely tell the candidate settings apart.</strong> In the 2019–2021 bull market every candidate was invested about 98% of the time, so the choice rests mainly on the training period.</li>
-<li><strong>The edge depends on a few bear markets.</strong> A recent QQQ study (FinLab, 2026) finds that moving-average rules earn their advantage almost entirely from a single deep bear market, which is consistent with the out-of-sample decay documented by Zakamulin (2017). The test period (2022–2026) contains one such market (2022), so it is a real test of the timing rather than a formality.</li>
+<li><strong>The edge depends on a few bear markets.</strong> A recent backtest of moving-average rules on Nasdaq-100 ETFs, mostly leveraged ones, attributes their gains mainly to the single 2022 bear market (FinLab, 2026). Zakamulin (2018) finds that once look-ahead bias is removed, a moving-average strategy is at best marginally better than buy-and-hold, and statistically indistinguishable from it. The test period (2022–2026) contains one such market (2022), so it is a real test of the timing rather than a formality.</li>
 <li>
 <p><strong>We also tested ideas from the literature that did not help, and report them for completeness:</strong></p>
 <ul>
@@ -550,13 +554,12 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li>Kaufman's adaptive moving average (Kaufman, 1995) traded too often, for a Sharpe of 0.04.</li>
 <li>Faber's exact 10-month rule on QQQ scored a Sharpe of 0.58, barely above buy-and-hold's 0.56.</li>
 </ul>
-<p>All of these figures use the same engine as Table 4.1.</p>
+<p>All of these figures use the same engine as Table 4.1.1.</p>
 </li>
 </ol>
 <p>Out-of-sample test results for all strategies are reported in Section 5.</p>
-<p><em>Figures:</em> 4.1 Train Sharpe heat map: <code>notebooks/01_moving_average/figures/heatmap_train_sharpe.png</code> · 4.2 Growth of $1 with close-ups of 2008 and 2020: <code>notebooks/01_moving_average/figures/equity_and_crashes.png</code> · 4.3 Drawdowns: <code>results/strategies/ma_crossover/v3_volcap/drawdown.png</code> · 4.4 Calendar-year returns: <code>results/strategies/ma_crossover/v3_volcap/annual_returns.png</code></p>
-<p><img alt="Figure 4.1" src="../notebooks/01_moving_average/figures/heatmap_train_sharpe.png" />
-<img alt="Figure 4.2" src="../notebooks/01_moving_average/figures/equity_and_crashes.png" /></p>
+<figure><img alt="Figure 4.1.1: Training-period Sharpe ratio of each window pair (box: chosen pair)" src="../notebooks/01_moving_average/figures/heatmap_train_sharpe.png"><figcaption>Figure 4.1.1: Training-period Sharpe ratio of each window pair (box: chosen pair)</figcaption></figure>
+<figure><img alt="Figure 4.1.2: Growth of $1, with close-ups of 2008 and 2020 (shaded: out of the market)" src="../notebooks/01_moving_average/figures/equity_and_crashes.png"><figcaption>Figure 4.1.2: Growth of $1, with close-ups of 2008 and 2020 (shaded: out of the market)</figcaption></figure>
 <h3>References</h3>
 <ul>
 <li>Brock, W., Lakonishok, J. and LeBaron, B. (1992). Simple technical trading rules and the stochastic properties of stock returns. <em>Journal of Finance</em>, 47(5), 1731–1764.</li>
@@ -565,7 +568,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li>FinLab Quant Research (2026). TQQQ 200-day moving average strategy: 7 leveraged ETF rules. finlab.finance (blog post).</li>
 <li>Kaufman, P. J. (1995). <em>Smarter Trading</em>. McGraw-Hill.</li>
 <li>Moreira, A. and Muir, T. (2017). Volatility-managed portfolios. <em>Journal of Finance</em>, 72(4), 1611–1644.</li>
-<li>Zakamulin, V. (2017). <em>Market Timing with Moving Averages: The Anatomy and Performance of Trading Rules</em>. Palgrave Macmillan.</li>
+<li>Zakamulin, V. (2018). Revisiting the profitability of market timing with moving averages. <em>International Review of Finance</em>, 18(2), 317–327.</li>
 </ul><h2>4.2 Strategy 2: Neural network</h2>
 <h3>Idea</h3>
 <p>The brief asks for a neural network trained on previous days' open, high, low and close prices to predict price movements. Neural networks are flexible function approximators, and the hope is that they find non-linear patterns in recent price action that simple rules miss.</p>
@@ -612,7 +615,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </ul>
 <p><strong>Decision ladder.</strong> v1 is the brief's design. A more complex version replaces it only if (i) its walk-forward Sharpe on train is higher and (ii) on validation its Sharpe is no more than 0.05 below and its drawdown is no worse.</p>
 <h3>Results</h3>
-<p><strong>Table 4.3: Slot 2 vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills). <em>Train rows are in-sample for a fitted model; the walk-forward column is the honest training-period estimate.</em></p>
+<p><strong>Table 4.2.1: Neural-network strategy vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills). <em>Train rows are in-sample for a fitted model; the walk-forward column is the honest training-period estimate.</em></p>
 <table>
 <thead>
 <tr>
@@ -739,21 +742,21 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <p><strong>The brief's design (v1) does not predict direction.</strong></p>
 <ul>
 <li>Its validation AUC is 0.504, a coin flip.</li>
-<li>On held-out data its best cross-entropy (0.6936) only matches a constant forecast of the training share of up days and never beats the coin-flip value ln 2 = 0.6931, while training loss keeps falling: textbook memorisation (Figure 4.5).</li>
+<li>On held-out data its best cross-entropy (0.6936) only matches a constant forecast of the training share of up days and never beats the coin-flip value ln 2 = 0.6931, while training loss keeps falling: textbook memorisation (Figure 4.2.1).</li>
 <li>Its in-sample train results (Sharpe 1.64, +4,195%) are fiction. Out of fold it scores 0.91, little more than buy-and-hold (0.89).</li>
 <li>On validation it scores 1.09, with a deeper drawdown than buy-and-hold.</li>
 <li>Results depend heavily on the random seed: single seeds range from 0.46 to 0.97 walk-forward Sharpe.</li>
 <li>The LSTM version was worse (0.18), because it rarely became confident enough to buy.</li>
 </ul>
-<p><strong>Training on the Sharpe ratio (v2) produced a stable, interpretable policy.</strong> Across seeds the walk-forward Sharpe has a standard deviation of only 0.05. No volatility or trend rule was given to the network, yet it learned to hold <strong>less when volatility is high</strong> (correlation −0.79 between position and 60-day volatility) and <strong>less after losses</strong> (+0.40 with the 3-month return; Figure 4.6). In other words, the network rediscovered volatility targeting and trend following, the two effects with the strongest support in the literature (Moreira and Muir, 2017; Hurst, Ooi and Pedersen, 2017).</p>
+<p><strong>Training on the Sharpe ratio (v2) produced a stable, interpretable policy.</strong> Across seeds the walk-forward Sharpe has a standard deviation of only 0.05. No volatility or trend rule was given to the network, yet it learned to hold <strong>less when volatility is high</strong> (correlation −0.79 between position and 60-day volatility) and <strong>less after losses</strong> (+0.40 with the 3-month return; Figure 4.2.2). In other words, the network rediscovered volatility targeting and trend following, the two effects with the strongest support in the literature (Moreira and Muir, 2017; Hurst, Ooi and Pedersen, 2017).</p>
 <p>But the Sharpe ratio does not change when every position is multiplied by the same constant, so the loss cannot pin down the <em>level</em> of exposure. v2 drifted to about 25% invested, which gives a very low return (8.6% a year on validation).</p>
 <p><strong>v2b fixes the level.</strong></p>
 <ul>
 <li>Following Lim et al.'s volatility rescaling, it multiplies the output by a constant chosen on train data so the strategy's train volatility equals QQQ's (k = 3.84), capped at 100%.</li>
 <li>Because this step was added after the first look at validation, it is reported as post-hoc. It was adopted by a rule fixed before it was run (walk-forward Sharpe within 0.05 of v2).</li>
-<li>v2b is our final Slot 2 strategy. On validation it has a higher Sharpe than buy-and-hold (1.53 vs 1.38), a higher Sortino (2.16 vs 1.96) and about half the drawdown (−16.2% vs −28.6%), at a lower return (25.1% vs 37.9% a year).</li>
+<li>v2b is our final neural-network strategy. On validation it has a higher Sharpe than buy-and-hold (1.53 vs 1.38), a higher Sortino (2.16 vs 1.96) and about half the drawdown (−16.2% vs −28.6%), at a lower return (25.1% vs 37.9% a year).</li>
 </ul>
-<p><strong>Table 4.4: Behaviour in market stress</strong> (cumulative return; * = inside the training period, so in-sample for the networks)</p>
+<p><strong>Table 4.2.2: Behaviour in market stress</strong> (cumulative return; * = inside the training period, so in-sample for the networks)</p>
 <table>
 <thead>
 <tr>
@@ -761,7 +764,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <th>v1</th>
 <th>v2</th>
 <th>v2b</th>
-<th>Slot 1 v3</th>
+<th>Moving average (§4.1)</th>
 <th>Buy &amp; hold</th>
 </tr>
 </thead>
@@ -800,7 +803,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tr>
 </tbody>
 </table>
-<p>Table 4.4 makes the overfitting concrete:</p>
+<p>Table 4.2.2 makes the overfitting concrete:</p>
 <ul>
 <li>v1 "made" 36% through 2008, a period it was trained on. In COVID, the first crash it had not seen, it lost more than buy-and-hold.</li>
 <li>v2b's volatility response cut the COVID crash loss almost in half, but kept exposure low into the rebound (+7.6% vs +33.1%).</li>
@@ -829,21 +832,14 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li><strong>The Sharpe differences are not statistically significant.</strong> v2b's 95% block-bootstrap confidence intervals are [0.25, 1.25] on train and [0.39, 2.75] on validation, against [0.12, 1.09] and [0.29, 2.68] for buy-and-hold.</li>
 <li><strong>There is one asset and about 3,500 training days.</strong> Deep-learning trading results come from many assets (88 futures in Lim et al., 2019), which gives the network far more independent examples. With one series, the walk-forward folds contain only one real bear market (2008, inside the first fit window), so the model has little to learn from.</li>
 <li><strong>v2b's rescaling step is post-hoc</strong> (see Results).</li>
-<li><strong>v2b overlaps with Slot 1 v3.</strong> Both end up reducing exposure when volatility is high. The difference is the technique: Slot 1 specifies the rule, while Slot 2 learned it.</li>
+<li><strong>v2b overlaps with the moving-average strategy (§4.1).</strong> Both end up reducing exposure when volatility is high. The difference is the technique: the moving-average strategy specifies the rule, while the network learned it.</li>
 <li><strong>A selection caveat.</strong> Over 40 configurations were tried. Model selection was confined to train, but some selection bias remains (Bailey et al., 2017).</li>
 <li><strong>What was known in advance.</strong> Before this protocol was written, the team's strategy screen had already shown validation results for a simple neural-network direction classifier (AUC ≈ 0.50) and for volatility targeting. The grid values were also chosen after inspecting training curves on train data only. A complete step-by-step record, including two crashed runs and every deviation from the protocol, is in <code>notebooks/02_neural_net/REVIEW_LOG.md</code>.</li>
 </ol>
 <p>Out-of-sample test results for all strategies are reported in Section 5.</p>
-<p><em>Figures:</em></p>
-<ul>
-<li>4.5 Train vs held-out loss: <code>notebooks/02_neural_net/figures/overfitting_curves.png</code></li>
-<li>4.6 What the network learned: <code>notebooks/02_neural_net/figures/what_it_learned.png</code></li>
-<li>4.7 All families vs buy-and-hold: <code>notebooks/02_neural_net/figures/family_comparison.png</code></li>
-<li>4.8 Drawdowns: <code>results/strategies/neural_net/v2b_scaled/drawdown.png</code></li>
-</ul>
-<p><img alt="Figure 4.5" src="../notebooks/02_neural_net/figures/overfitting_curves.png" />
-<img alt="Figure 4.6" src="../notebooks/02_neural_net/figures/what_it_learned.png" />
-<img alt="Figure 4.7" src="../notebooks/02_neural_net/figures/family_comparison.png" /></p>
+<figure><img alt="Figure 4.2.1: Training against held-out loss: the direction classifier memorises" src="../notebooks/02_neural_net/figures/overfitting_curves.png"><figcaption>Figure 4.2.1: Training against held-out loss: the direction classifier memorises</figcaption></figure>
+<figure><img alt="Figure 4.2.2: What the Sharpe-trained network learned" src="../notebooks/02_neural_net/figures/what_it_learned.png"><figcaption>Figure 4.2.2: What the Sharpe-trained network learned</figcaption></figure>
+<figure><img alt="Figure 4.2.3: All network families against buy-and-hold" src="../notebooks/02_neural_net/figures/family_comparison.png"><figcaption>Figure 4.2.3: All network families against buy-and-hold</figcaption></figure>
 <h3>References</h3>
 <ul>
 <li>Bailey, D. H., Borwein, J., López de Prado, M. and Zhu, Q. J. (2017). The probability of backtest overfitting. <em>Journal of Computational Finance</em>, 20(4).</li>
@@ -871,7 +867,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </ul>
 </li>
 </ul>
-<p><strong>Parameter selection</strong> (<code>notebooks/03_mean_reversion/tuning_mean_reversion.ipynb</code>), following the same protocol as Slot 1:</p>
+<p><strong>Parameter selection</strong> (<code>notebooks/03_mean_reversion/tuning_mean_reversion.ipynb</code>), following the same steps as the moving-average strategy (§4.1):</p>
 <ol>
 <li><strong>Grid on train:</strong> RSI window × entry × exit, with and without the trend filter. We picked the centre of the most stable region, the best average Sharpe over each complete 3×3 entry × exit neighbourhood within an RSI window, not the single best cell.</li>
 <li><strong>Time stop on train.</strong> It never improved results and was dropped; we report it as a negative result.</li>
@@ -880,7 +876,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <p>One deviation from the protocol is recorded in the notebook. The first version of step 1 averaged over incomplete neighbourhoods at the edges of the grid, which pushed the pick into a corner (RSI(2), 5/50). The rule was corrected and re-run. Validation was looked at after both runs, so <strong>the validation figures below are not a clean holdout</strong>.</p>
 <p><strong>Final configuration:</strong> RSI(3), enter below 15, exit above 60, no trend filter, no time stop.</p>
 <h3>Results</h3>
-<p><strong>Table 4.3a: Slot 3 vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills)</p>
+<p><strong>Table 4.3.1: Mean-reversion strategy vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills)</p>
 <table>
 <thead>
 <tr>
@@ -971,9 +967,9 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tr>
 </tbody>
 </table>
-<p><strong>Mean reversion delivers a very different return profile from the other strategies.</strong> It is invested on only 17.5% of training days and 9.9% of validation days, so its volatility is around 10% and its drawdowns are small. On train its Sharpe ratio matches buy-and-hold (0.58 vs 0.56) with less than half the drawdown. It made money in 15 of the 17 development years; the only losing years were 2008 (−2.2%, against −41.7% for buy-and-hold) and 2018 (−0.1%). On validation, however, it badly trails buy-and-hold (Sharpe 0.64 vs 1.38, and 6.6% a year against 37.9%). In a strong bull market, a strategy that sits in T-bills 90% of the time cannot keep up.</p>
+<p><strong>Mean reversion delivers a very different return profile from the other strategies.</strong> It is invested on only 17.5% of training days and 9.9% of validation days, so its volatility is low (12.0% on train, 9.4% on validation) and its drawdowns are small. On train its Sharpe ratio matches buy-and-hold (0.58 vs 0.56) with less than half the drawdown. It made money in 15 of the 17 development years; the only losing years were 2008 (−2.2%, against −41.7% for buy-and-hold) and 2018 (−0.1%). On validation, however, it badly trails buy-and-hold (Sharpe 0.64 vs 1.38, and 6.6% a year against 37.9%). In a strong bull market, a strategy that sits in T-bills 90% of the time cannot keep up.</p>
 <p><strong>Trades.</strong> On train the strategy made 115 round trips, held for about 5 days each. 79% of them were profitable, with an average gain of +0.9% per trade and a worst trade of −7.1%. This is the classic mean-reversion profile: many small wins and occasional larger losses.</p>
-<p><strong>Table 4.3b: Behaviour in market stress</strong> (cumulative return; average position in brackets)</p>
+<p><strong>Table 4.3.2: Behaviour in market stress</strong> (cumulative return; average position in brackets)</p>
 <table>
 <thead>
 <tr>
@@ -1015,7 +1011,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <h3>Strengths, weaknesses and limitations</h3>
 <p><strong>Strengths.</strong></p>
 <ul>
-<li>It has the smallest drawdowns and the lowest volatility of our five strategies, and it is positive in almost every year.</li>
+<li>It has the smallest drawdown and the lowest volatility of our five strategies on validation, and the second-smallest of each on train (after momentum, §4.4). It is positive in almost every year.</li>
 <li>It behaves differently from the trend strategies: it buys sell-offs that the trend strategies avoid. This makes it a natural diversifier.</li>
 <li>The rules are simple, and a high win rate makes it easy to follow in practice.</li>
 </ul>
@@ -1032,8 +1028,8 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li><strong>The result is narrow in one direction.</strong> Performance holds up when the entry and exit levels change, but not when the RSI window changes.</li>
 <li><strong>Costs.</strong> At realistic costs above 10 bps one way, most of the edge disappears.</li>
 </ol>
-<p><em>Figures:</em> 4.5 Train Sharpe grid: <code>notebooks/03_mean_reversion/figures/mr_heatmap_train_sharpe.png</code> · 4.6 Growth of $1 with crash close-ups: <code>notebooks/03_mean_reversion/figures/mr_equity_and_crashes.png</code> · 4.7 Drawdowns: <code>notebooks/03_mean_reversion/figures/mr_drawdowns.png</code></p>
-<p><img alt="Figure 4.6" src="../notebooks/03_mean_reversion/figures/mr_equity_and_crashes.png" /></p>
+<figure><img alt="Figure 4.3.1: Training-period Sharpe ratio across the parameter grid" src="../notebooks/03_mean_reversion/figures/mr_heatmap_train_sharpe.png"><figcaption>Figure 4.3.1: Training-period Sharpe ratio across the parameter grid</figcaption></figure>
+<figure><img alt="Figure 4.3.2: Growth of $1, with crash close-ups" src="../notebooks/03_mean_reversion/figures/mr_equity_and_crashes.png"><figcaption>Figure 4.3.2: Growth of $1, with crash close-ups</figcaption></figure>
 <h3>References</h3>
 <ul>
 <li>Connors, L. and Alvarez, C. (2008). <em>Short Term Trading Strategies That Work</em>. TradingMarkets Publishing.</li>
@@ -1059,7 +1055,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </ol>
 <p><strong>Final configuration:</strong> 126-day lookback, no skip, 15% volatility target, 20-day volatility window, long/flat.</p>
 <h3>Results</h3>
-<p><strong>Table 4.4: Slot 4 vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills)</p>
+<p><strong>Table 4.4.1: Momentum strategy vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills)</p>
 <table>
 <thead>
 <tr>
@@ -1175,7 +1171,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tbody>
 </table>
 <p><strong>On train, the combined strategy has the best risk profile of any variant.</strong> Its volatility is 11.9% against 20.2% for buy-and-hold, and its worst drawdown is −18.3% against −53.4%, with a higher Sharpe ratio (0.71 vs 0.56). The cost is a lower return (9.3% vs 11.1% a year). <strong>On validation it trails buy-and-hold on Sharpe (1.09 vs 1.38)</strong>, although it still halves the drawdown. The momentum signal was out of the market during parts of the 2019–2021 rally and never got the time back. The controls show where the value comes from: volatility targeting alone was the strongest variant on validation (Sharpe 1.48), while the momentum signal alone had a <em>larger</em> validation drawdown than buy-and-hold (−32.7%).</p>
-<p><strong>Table 4.5: Behaviour in market stress</strong> (cumulative return; average position in brackets)</p>
+<p><strong>Table 4.4.2: Behaviour in market stress</strong> (cumulative return; average position in brackets)</p>
 <table>
 <thead>
 <tr>
@@ -1217,7 +1213,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <h3>Strengths, weaknesses and limitations</h3>
 <p><strong>Strengths.</strong></p>
 <ul>
-<li>It has the lowest volatility and the smallest training-period drawdown of our five strategies.</li>
+<li>It has the lowest volatility and the smallest drawdown of our five strategies on train.</li>
 <li>It avoided most of the 2008 crisis.</li>
 <li>It is simple, with only two meaningful parameters, and it is cheap to trade.</li>
 </ul>
@@ -1231,11 +1227,11 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <ol>
 <li><strong>The Sharpe differences are not statistically significant.</strong> The 95% block-bootstrap interval for the combined strategy's validation Sharpe is [0.01, 2.25], against [0.29, 2.68] for buy-and-hold. The robust finding is the lower volatility and drawdown.</li>
 <li><strong>The signal adds little beyond volatility targeting.</strong> Volatility targeting alone matched the combined strategy's train Sharpe (0.70 vs 0.71) and beat it on validation (1.48 vs 1.09). The momentum signal's main contribution is cutting the train drawdown from −30.4% to −18.3%.</li>
-<li><strong>Overlap with Slot 1.</strong> The final moving-average strategy (§4.1) also uses a volatility cap. The two strategies differ in their trend signal (moving-average crossover with fast re-entry, against a six-month return), and the comparison in Section 5 should be read in that light.</li>
+<li><strong>Overlap with the moving-average strategy.</strong> The final moving-average strategy (§4.1) also uses a volatility cap. The two strategies differ in their trend signal (moving-average crossover with fast re-entry, against a six-month return), and the comparison in Section 5 should be read in that light.</li>
 <li><strong>The validation period has little power to tell settings apart.</strong> In a three-year bull market, any strategy that steps out of the market looks worse. The choice rests mainly on the 14-year training period, which includes real bear markets.</li>
 </ol>
-<p><em>Figures:</em> 4.9 Train Sharpe by lookback and skip: <code>notebooks/04_momentum_vol_target/figures/heatmap_train_sharpe.png</code> · 4.10 Growth of $1 with crash close-ups: <code>notebooks/04_momentum_vol_target/figures/equity_and_crashes.png</code> · 4.11 Drawdowns: <code>notebooks/04_momentum_vol_target/figures/drawdowns.png</code> · Results: <code>results/strategies/momentum_vol_target/</code></p>
-<p><img alt="Figure 4.10" src="../notebooks/04_momentum_vol_target/figures/equity_and_crashes.png" /></p>
+<figure><img alt="Figure 4.4.1: Training-period Sharpe ratio by lookback and skip" src="../notebooks/04_momentum_vol_target/figures/heatmap_train_sharpe.png"><figcaption>Figure 4.4.1: Training-period Sharpe ratio by lookback and skip</figcaption></figure>
+<figure><img alt="Figure 4.4.2: Growth of $1, with crash close-ups" src="../notebooks/04_momentum_vol_target/figures/equity_and_crashes.png"><figcaption>Figure 4.4.2: Growth of $1, with crash close-ups</figcaption></figure>
 <h3>References</h3>
 <ul>
 <li>Harvey, C. R., Hoyle, E., Korgaonkar, R., Rattray, S., Sargaison, M. and Van Hemert, O. (2018). The impact of volatility targeting. <em>Journal of Portfolio Management</em>, 45(1), 14–33.</li>
@@ -1322,7 +1318,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </table>
 <p><strong>Final configuration:</strong> logistic regression, 5-day target, 0.50 threshold.</p>
 <h3>Results</h3>
-<p><strong>Table 4.6: Slot 5 vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills)</p>
+<p><strong>Table 4.5.1: ML-classifier strategy vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills)</p>
 <table>
 <thead>
 <tr>
@@ -1397,7 +1393,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li>The strongest negative ones are the MACD and the short-term price-to-average gaps (10- and 20-day), a short-term reversal signal.</li>
 </ul>
 <p>So the model learned "stay invested while the medium-term trend is up, but step aside after sharp short-term run-ups or when volatility spikes".</p>
-<p><strong>Table 4.7: Behaviour in market stress</strong> (cumulative return; average position in brackets)</p>
+<p><strong>Table 4.5.2: Behaviour in market stress</strong> (cumulative return; average position in brackets)</p>
 <table>
 <thead>
 <tr>
@@ -1429,7 +1425,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tr>
 </tbody>
 </table>
-<p>Table 4.7 explains the validation result. <strong>Most of the classifier's validation advantage comes from one episode.</strong> It cut exposure to about a third during the COVID crash, losing 5% against 28%, and re-entered in time for the rebound. In slower sell-offs it stayed mostly invested: in 2008 it was 89% invested and lost 39%, and in Q4 2018 it did slightly worse than buy-and-hold.</p>
+<p>Table 4.5.2 explains the validation result. <strong>Most of the classifier's validation advantage comes from one episode.</strong> It cut exposure to about a third during the COVID crash, losing 5% against 28%, and re-entered in time for the rebound. In slower sell-offs it stayed mostly invested: in 2008 it was 89% invested and lost 39%, and in Q4 2018 it did slightly worse than buy-and-hold.</p>
 <p><strong>Robustness.</strong> Costs barely matter, because the strategy trades rarely (53 position changes over 14 years of training). Validation Sharpe moves from 1.81 to 1.72 as one-way costs rise from 0 to 20 bps.</p>
 <h3>Strengths, weaknesses and limitations</h3>
 <p><strong>Strengths.</strong></p>
@@ -1452,8 +1448,8 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li><strong>Weak prediction is consistent with the research.</strong> Our literature screen (Appendix) found next-day direction prediction from price data to be close to a coin flip, and the 5-day horizon is only marginally better. The test period (2022 onward) is the real check.</li>
 <li><strong>Small search.</strong> Only 12 settings were tried, with default model capacity. That limits overfitting, but it leaves feature selection and regularization unexplored.</li>
 </ol>
-<p><em>Figures:</em> 4.12 Walk-forward search: <code>notebooks/05_ml_classifier/training_search.png</code> · 4.13 Growth of $1: <code>results/strategies/ml_classifier/tuned/equity.png</code> · 4.14 Drawdowns: <code>results/strategies/ml_classifier/tuned/drawdown.png</code> · Full search log: <code>notebooks/05_ml_classifier/tuning_results.json</code></p>
-<p><img alt="Figure 4.13" src="../results/strategies/ml_classifier/tuned/equity.png" /></p>
+<figure><img alt="Figure 4.5.1: Walk-forward search inside the training period" src="../notebooks/05_ml_classifier/training_search.png"><figcaption>Figure 4.5.1: Walk-forward search inside the training period</figcaption></figure>
+<figure><img alt="Figure 4.5.2: Growth of $1, train and validation (validation shaded)" src="../results/strategies/ml_classifier/tuned/equity.png"><figcaption>Figure 4.5.2: Growth of $1, train and validation (validation shaded)</figcaption></figure>
 <h3>References</h3>
 <ul>
 <li>Gu, S., Kelly, B. and Xiu, D. (2020). Empirical asset pricing via machine learning. <em>Review of Financial Studies</em>, 33(5), 2223–2273.</li>
@@ -1470,7 +1466,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <p><strong>The design was fixed before any ensemble result was computed</strong>, and committed to the repository first. We deliberately did <strong>not</strong> estimate weights from performance. With only five members and a three-year validation window, weights fitted to past Sharpe ratios would mostly fit noise, and the literature finds that simple equal weights are hard to beat out of sample for exactly this reason (Timmermann, 2006). The equal-weight version is the ensemble we report; the vote is shown for comparison only.</p>
 <p>Averaging positions is equivalent to holding one-fifth of the capital in each strategy. The ensemble's daily return is therefore the average of its members' returns, apart from slightly lower trading costs when members trade in opposite directions on the same day.</p>
 <h3>Results</h3>
-<p><strong>Table 4.6a: Ensemble vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills)</p>
+<p><strong>Table 4.6.1: Ensemble vs buy-and-hold</strong> (5 bps costs; Sharpe in excess of T-bills)</p>
 <table>
 <thead>
 <tr>
@@ -1561,7 +1557,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tr>
 </tbody>
 </table>
-<p><strong>Table 4.6b: Ensemble vs its members</strong> (Sharpe ratio; rank among the six strategies in brackets)</p>
+<p><strong>Table 4.6.2: Ensemble vs its members</strong> (Sharpe ratio; rank among the six strategies in brackets)</p>
 <table>
 <thead>
 <tr>
@@ -1616,10 +1612,10 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tr>
 </tbody>
 </table>
-<p><strong>The equal-weight ensemble is the most consistent strategy.</strong> It has the highest Sharpe ratio on train and the third-highest on validation, a statistical tie with the neural network (1.52 vs 1.53). It is the only strategy in the top three in both periods. Each individual strategy that does best in one period does noticeably worse in the other. On train the ensemble matched buy-and-hold's compound return (11.1% a year) with about two-thirds of the volatility and half the maximum drawdown. On validation it gave up return in the bull market (22.5% vs 37.9%) but had the smallest drawdown of any strategy invested more than 15% of the time (−11.1%).</p>
+<p><strong>The equal-weight ensemble is the most consistent strategy.</strong> It has the highest Sharpe ratio on train and the third-highest on validation, a statistical tie with the neural network (1.52 vs 1.53). Only the neural network is also in the top three in both periods. In the test period the ensemble stays in the top three (2nd) while the neural network drops to 4th (Section 5). On train the ensemble matched buy-and-hold's compound return (11.1% a year) with about two-thirds of the volatility and half the maximum drawdown. On validation it gave up return in the bull market (22.5% vs 37.9%) but had the smallest drawdown of any strategy invested more than 15% of the time (−11.1%).</p>
 <p>The <strong>majority vote</strong> did worse. Turning five votes into an all-or-nothing position throws away information. When members disagree, the vote is fully in or fully out, whereas the average holds a partial position. On validation the vote was invested 97% of the time and suffered almost the full COVID drawdown (−32.7%).</p>
 <p><strong>How much does combining help?</strong> Less than one might hope, because the members are similar. The average correlation between members' daily returns is 0.67 on train and 0.70 on validation. Four of the five are trend-following in some form: the moving average, momentum, the neural network (which learned volatility targeting plus trend) and the classifier (which mostly stays long while the trend is up). The neural network and the classifier are almost the same bet (correlation 0.95). <strong>Mean reversion is the only real diversifier</strong> (correlation 0.28–0.60 with the others). It contributes little return, but it was flat or positive in several sell-offs where the trend strategies lost.</p>
-<p><strong>Table 4.6c: Behaviour in market stress</strong> (cumulative return)</p>
+<p><strong>Table 4.6.3: Behaviour in market stress</strong> (cumulative return)</p>
 <table>
 <thead>
 <tr>
@@ -1679,7 +1675,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </ul>
 <p><strong>Weaknesses.</strong></p>
 <ul>
-<li>By construction it can never beat its best member.</li>
+<li>Its average return can never exceed that of its best member. Its Sharpe ratio can, because averaging also lowers risk (0.79 on train, against 0.76 for the best member).</li>
 <li>In a strong bull market it lags buy-and-hold, because on average it is only about two-thirds invested.</li>
 </ul>
 <p><strong>Limitations.</strong></p>
@@ -1688,8 +1684,8 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li><strong>The Sharpe differences are not statistically significant.</strong> The 95% block-bootstrap interval for the ensemble's validation Sharpe is [0.50, 2.65], against [0.29, 2.68] for buy-and-hold. As elsewhere, the robust gain is in volatility and drawdown.</li>
 <li><strong>Equal weights are a choice, not an optimum.</strong> Weighting by inverse volatility, or dropping one of the two near-duplicate members (neural network or classifier), might do better. We did not test these, to avoid choosing the ensemble on the same validation data used to choose its members.</li>
 </ol>
-<p><em>Figures:</em> 4.15 Correlation of members' daily returns: <code>notebooks/06_ensemble/figures/member_correlation.png</code> · 4.16 Ensemble vs members and buy-and-hold, with drawdowns: <code>notebooks/06_ensemble/figures/ensemble_vs_members.png</code> · Results: <code>results/strategies/ensemble/{mean,vote}/</code> · Reproduce: <code>python notebooks/06_ensemble/ensemble_analysis.py</code></p>
-<p><img alt="Figure 4.16" src="../notebooks/06_ensemble/figures/ensemble_vs_members.png" /></p>
+<figure><img alt="Figure 4.6.1: Correlation of the members' daily returns (train)" src="../notebooks/06_ensemble/figures/member_correlation.png"><figcaption>Figure 4.6.1: Correlation of the members' daily returns (train)</figcaption></figure>
+<figure><img alt="Figure 4.6.2: The ensemble against its members and buy-and-hold, with drawdowns" src="../notebooks/06_ensemble/figures/ensemble_vs_members.png"><figcaption>Figure 4.6.2: The ensemble against its members and buy-and-hold, with drawdowns</figcaption></figure>
 <h3>References</h3>
 <ul>
 <li>Timmermann, A. (2006). Forecast combinations. In G. Elliott, C. W. J. Granger and A. Timmermann (eds.), <em>Handbook of Economic Forecasting</em>, Vol. 1, 135–196. Elsevier.</li>
@@ -1793,7 +1789,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </table>
 <p><strong>Five of the six strategies beat buy-and-hold out of sample on a risk-adjusted basis.</strong> They earned annual returns similar to the benchmark's (10–14% against 12.8%) with considerably less risk: annual volatility of 13–19% against 23%, and maximum drawdowns of 14–27% against 35%. The moving-average crossover even earned a slightly <em>higher</em> return than buy-and-hold (13.6% vs 12.8% a year) with three-quarters of its volatility.</p>
 <p>The exception is the <strong>ML classifier</strong>. It stayed almost fully invested (96% on average) and did no better than buy-and-hold on any measure.</p>
-<p>Figure 5.1 (<code>results/figures/risk_return_test.png</code>) plots each strategy's annual return against its volatility. Four strategies (moving average, neural network, ensemble and mean reversion) sit <strong>to the left of buy-and-hold at about the same height</strong>: similar return for less risk, with the moving average slightly higher. Momentum has the least risk but also clearly less return, and the classifier sits close to buy-and-hold.</p>
+<p>Figure 5.1 plots each strategy's annual return against its volatility. Four strategies (moving average, neural network, ensemble and mean reversion) sit <strong>to the left of buy-and-hold at about the same height</strong>: similar return for less risk, with the moving average slightly higher. Momentum has the least risk but also clearly less return, and the classifier sits close to buy-and-hold.</p>
 <h3>5.2 The 2022 bear market</h3>
 <p>The test period opened with QQQ's worst year in our sample after 2008, a 33% loss driven by rising interest rates. That year separates the strategies most clearly.</p>
 <p><strong>Table 5.2: Calendar-year returns in the test period</strong></p>
@@ -2044,13 +2040,13 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tbody>
 </table>
 <ul>
-<li><strong>The Sharpe ratio differences are not statistically significant.</strong> Every interval overlaps buy-and-hold's. With under five years of data, a gap of 0.1–0.2 in Sharpe ratio cannot be distinguished from luck. Mean reversion is the only strategy whose interval excludes zero, because its returns were the steadiest.</li>
+<li><strong>The Sharpe ratio differences are not statistically significant.</strong> Every interval overlaps buy-and-hold's. With under five years of data, a gap of 0.1–0.2 in Sharpe ratio cannot be distinguished from luck. Mean reversion is the only strategy whose interval excludes zero, but its interval also overlaps all the others.</li>
 <li><strong>The reduction in risk is much more robust than the gain in Sharpe ratio.</strong> The lower volatility and smaller drawdowns follow directly from holding less QQQ when markets are turbulent, and they appear in every period and for almost every strategy.</li>
 <li><strong>Costs</strong> barely affect the trend strategies, which trade gradually. They matter a great deal for mean reversion, which trades about 16 times its capital a year: at 20 bps one-way its edge over buy-and-hold disappears (0.48 vs 0.47).</li>
 </ul>
-<p><em>Figures:</em> 5.1 Risk vs return, test: <code>results/figures/risk_return_test.png</code> · 5.2 Growth of $1, test: <code>results/figures/equity_test.png</code> · 5.3 Drawdowns, test: <code>results/figures/drawdown_test.png</code> · 5.4 Growth of $1, 2005–2026: <code>results/figures/equity_all.png</code></p>
-<p><img alt="Figure 5.1" src="../results/figures/risk_return_test.png" />
-<img alt="Figure 5.2" src="../results/figures/equity_test.png" /></p><h2>6. Conclusions</h2>
+<figure><img alt="Figure 5.1: Risk and return of each strategy, test period" src="../results/figures/risk_return_test.png"><figcaption>Figure 5.1: Risk and return of each strategy, test period</figcaption></figure>
+<figure><img alt="Figure 5.2: Growth of $1, test period" src="../results/figures/equity_test.png"><figcaption>Figure 5.2: Growth of $1, test period</figcaption></figure>
+<figure><img alt="Figure 5.3: Drawdowns, test period" src="../results/figures/drawdown_test.png"><figcaption>Figure 5.3: Drawdowns, test period</figcaption></figure><h2>6. Conclusions</h2>
 <h3>Answer to the trading problem</h3>
 <p>We asked whether a systematic strategy could offer a better trade-off between return and risk than buying and holding QQQ. <strong>Out of sample, it largely could.</strong> Five of our six strategies earned returns close to buy-and-hold's over 2022–2026 (10–14% against 12.8% a year) with clearly less risk: annual volatility 13–19% against 23%, and maximum drawdowns of 14–27% against 35%. The most consistent improvement was <strong>protection in bear markets</strong>. In 2022 the trend-following and ensemble strategies roughly halved buy-and-hold's 33% loss, and mean reversion made a profit. What the strategies did <em>not</em> deliver is a reliable gain in risk-adjusted return. Their Sharpe ratio advantages over buy-and-hold are within statistical noise (Section 5.5).</p>
 <h3>Strengths, weaknesses and limitations of each strategy</h3>
@@ -2081,14 +2077,14 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 </tr>
 <tr>
 <td><strong>3 Mean reversion</strong> (§4.3)</td>
-<td>Smallest drawdowns; profitable in choppy sell-offs (+25% in 2022)</td>
+<td>Among the smallest drawdowns; profitable in choppy sell-offs (+25% in 2022)</td>
 <td>Invested only ~15–20% of the time, so it misses most bull markets</td>
 <td>Very cost-sensitive; edge disappears at 20 bps</td>
 <td><strong>1st.</strong> Sharpe 0.66, the only CI excluding zero</td>
 </tr>
 <tr>
 <td><strong>4 Momentum + vol targeting</strong> (§4.4)</td>
-<td>Lowest volatility and among the smallest drawdowns</td>
+<td>Lowest volatility on train and test; among the smallest drawdowns</td>
 <td>The six-month signal is slow; most of the value comes from volatility sizing, not momentum</td>
 <td>Overlaps with strategy 1's volatility cap</td>
 <td>5th. Sharpe 0.51, drawdown −14.2%</td>
@@ -2103,7 +2099,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <tr>
 <td><strong>6 Ensemble</strong> (§4.6)</td>
 <td>Most consistent: top three in every period, never tuned</td>
-<td>Can't beat its best member; lags in strong bull markets</td>
+<td>Its return can't exceed its best member's; lags in strong bull markets</td>
 <td>Members are fairly correlated (~0.67), so diversification is limited</td>
 <td>2nd. Sharpe 0.61, drawdown −17.0%</td>
 </tr>
@@ -2115,7 +2111,7 @@ img { display: block; max-width: 100%; max-height: 11cm; margin: 10pt auto 4pt; 
 <li><strong>Volatility matters more than direction.</strong> Our most effective ingredient was scaling exposure to recent volatility, an idea supported by the research literature. The neural network discovered it independently. Predicting whether tomorrow's price rises or falls was barely better than chance for every model we tried.</li>
 <li><strong>Past rankings are a poor guide.</strong> The best strategy on validation came last on test, and the worst came first. A three-year window dominated by one market regime cannot reliably identify the best strategy.</li>
 <li><strong>Combining beats choosing.</strong> Because we could not reliably tell which strategy was best, an equal-weight ensemble that holds all of them was the most dependable choice. It was never worse than third of six, and it beat buy-and-hold in every period.</li>
-<li><strong>Process matters.</strong> Fixing the rules before seeing results, keeping a separate validation period, and opening the test period only once were essential. Without them, the ML classifier's validation result would have been reported as the headline, and it did not hold up.</li>
+<li><strong>Process matters.</strong> Keeping a test period that no decision depended on was essential. Without it, the ML classifier's validation result would have been our headline, and it did not hold up. Our validation period was less clean, because several designs were adjusted after looking at it (§4.1–4.3).</li>
 </ol>
 <h3>General limitations</h3>
 <ul>
@@ -2143,8 +2139,9 @@ python scripts/leakage_audit.py        # independent look-ahead audit of every s
 python scripts/run_all.py              # all strategies, train + validation
 python scripts/run_all.py --include-test   # the final run (already done once; output in results/)
 python scripts/final_tables.py         # Section 5 tables from the saved final-run positions
+python scripts/build_report.py         # this report (needs Google Chrome)
 </code></pre>
-<p>Results are deterministic: every random element (neural-network initialization, bootstrap resampling) uses a fixed seed, so reruns reproduce every number exactly.</p>
+<p>Running <code>run_all.py</code> without <code>--include-test</code> redraws two charts in <code>results/figures/</code> without the test period; <code>git restore results/figures</code> brings back the final versions. Results are deterministic: every random element (neural-network initialization, bootstrap resampling) uses a fixed seed, so reruns reproduce every number reported here.</p>
 <h3>Code map</h3>
 <table>
 <thead>
@@ -2192,7 +2189,7 @@ python scripts/final_tables.py         # Section 5 tables from the saved final-r
 </tr>
 <tr>
 <td><code>notebooks/0X_*/</code></td>
-<td>Parameter search and selection for each strategy, with the pre-written protocol</td>
+<td>Parameter search and selection for each strategy, with the selection procedure</td>
 </tr>
 <tr>
 <td><code>scripts/</code></td>
@@ -2217,7 +2214,7 @@ python scripts/final_tables.py         # Section 5 tables from the saved final-r
 </tbody>
 </table>
 <h3>Literature screen</h3>
-<p>Before building the strategies we reviewed the evidence on each family of strategies for a single equity index and screened textbook versions on our data (<code>docs/STRATEGY_RESEARCH.md</code>, reproducible with <code>scripts/screen_strategies.py</code>). Its main findings informed the designs in Section 4:</p>
+<p>Early in the project, after the moving-average strategy was built, we reviewed the evidence on each family of strategies for a single equity index and screened textbook versions on our data (<code>docs/STRATEGY_RESEARCH.md</code>, reproducible with <code>scripts/screen_strategies.py</code>). It covers the training and validation periods only. Its main findings:</p>
 <ul>
 <li>Volatility management was the one consistent edge.</li>
 <li>Predicting next-day direction from past prices was close to a coin flip.</li>

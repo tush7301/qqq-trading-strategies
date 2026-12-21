@@ -14,8 +14,9 @@ python scripts/leakage_audit.py        # independent look-ahead audit of every s
 python scripts/run_all.py              # all strategies, train + validation
 python scripts/run_all.py --include-test   # the final run (already done once; output in results/)
 python scripts/final_tables.py         # Section 5 tables from the saved final-run positions
+python scripts/build_report.py         # this report (needs Google Chrome)
 ```
-Results are deterministic: every random element (neural-network initialization, bootstrap resampling) uses a fixed seed, so reruns reproduce every number exactly.
+Running `run_all.py` without `--include-test` redraws two charts in `results/figures/` without the test period; `git restore results/figures` brings back the final versions. Results are deterministic: every random element (neural-network initialization, bootstrap resampling) uses a fixed seed, so reruns reproduce every number reported here.
 
 ### Code map
 | Path | Contents |
@@ -29,7 +30,7 @@ Results are deterministic: every random element (neural-network initialization, 
 | `src/qqq/evaluate.py` | Helpers: evaluate, grid search, look-ahead check |
 | `src/qqq/strategies/` | One file per strategy: `moving_average.py`, `neural_net.py`, `mean_reversion.py`, `momentum.py`, `ml_classifier.py`, `ensemble.py` |
 | `tests/` | Automated tests, including truncation (no look-ahead) tests for every strategy |
-| `notebooks/0X_*/` | Parameter search and selection for each strategy, with the pre-written protocol |
+| `notebooks/0X_*/` | Parameter search and selection for each strategy, with the selection procedure |
 | `scripts/` | `run_all.py` (backtest all), `export_results.py`, `final_tables.py`, `leakage_audit.py`, `screen_strategies.py` |
 | `results/strategies/` | Development-period results for each strategy and version |
 | `results/final/`, `results/metrics/`, `results/figures/` | Output of the single final run, including the test period |
@@ -37,7 +38,7 @@ Results are deterministic: every random element (neural-network initialization, 
 | `docs/NEURAL_NETWORK_RESEARCH.md` | Literature review for the neural network |
 
 ### Literature screen
-Before building the strategies we reviewed the evidence on each family of strategies for a single equity index and screened textbook versions on our data (`docs/STRATEGY_RESEARCH.md`, reproducible with `scripts/screen_strategies.py`). Its main findings informed the designs in Section 4:
+Early in the project, after the moving-average strategy was built, we reviewed the evidence on each family of strategies for a single equity index and screened textbook versions on our data (`docs/STRATEGY_RESEARCH.md`, reproducible with `scripts/screen_strategies.py`). It covers the training and validation periods only. Its main findings:
 - Volatility management was the one consistent edge.
 - Predicting next-day direction from past prices was close to a coin flip.
 - Calendar effects such as turn-of-the-month were weak.

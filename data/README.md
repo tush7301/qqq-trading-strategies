@@ -36,6 +36,6 @@ Daily rate earned on day *t*: `(1 + y_{t−1}/100)^(1/252) − 1`, using the yie
 |---|---|---|---|---|---|
 | Train | 2005-01-03 → 2018-12-31 | 3,522 | 0.050% | 1.27% | +338% |
 | Validation | 2019-01-02 → 2021-12-31 | 757 | 0.140% | 1.57% | +163% |
-| Test | 2022-01-03 → 2026-10-30 | 1,212 | *sealed until final run* | | |
+| Test | 2022-01-03 → 2026-10-30 | 1,212 | 0.059% | 1.46% | +79% |
 
 The train period includes the 2008 crash (buy-and-hold max drawdown about −53%). Validation includes the 2020 COVID crash and rebound.

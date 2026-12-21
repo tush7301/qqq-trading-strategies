@@ -8,7 +8,7 @@ Development-period results (train + validation) for each version of the strategy
 | **v2** (re-entry) | SMA 50/250 crossover + **fast re-entry** when price > SMA 50 | [`v2_reentry/`](v2_reentry/) |
 | **v3** (current default) | v2 + **volatility cap**: position × min(1, 20.2% ÷ 20-day realized vol), rebalanced only on moves of more than 10 points | [`v3_volcap/`](v3_volcap/) |
 
-How each version was chosen, with every rule fixed before looking at results: [`notebooks/01_moving_average/tuning.ipynb`](../../../notebooks/01_moving_average/tuning.ipynb). The 20.2% cap is **QQQ's own realized volatility over the training period**, computed inside `fit()`. It was not tuned on validation.
+How each version was chosen: [`notebooks/01_moving_average/tuning.ipynb`](../../../notebooks/01_moving_average/tuning.ipynb). The 20.2% cap is **QQQ's own realized volatility over the training period**, computed inside `fit()`. The cap itself was added after exploring about 30 variants on train and validation, so the validation figures here are optimistic (report section 4.1).
 
 ## Side by side
 
@@ -39,7 +39,7 @@ Full metric tables (Sortino, Calmar, hit rate, turnover): [`v1/metrics.md`](v1/m
 6. **Caveat:** 95% bootstrap confidence intervals for Sharpe are about ±0.5 and overlap for all versions and buy-and-hold, so the Sharpe differences are not statistically significant. The more robust improvement is the smaller drawdowns and volatility.
 
 ## Ideas tested and rejected
-These were tested on train using published approaches (Sharpe in excess of T-bills, same engine as above; v2 = 0.73, buy & hold = 0.56):
+These published approaches were explored on train and validation; the figures below are train Sharpe ratios (Sharpe in excess of T-bills, same engine as above; v2 = 0.73, buy & hold = 0.56):
 - **Monthly or weekly signals (Faber 2007):** exited too late (0.63 / 0.71).
 - **12-month momentum filter (Clare et al. 2013):** with AND it cut out good periods; with OR it re-entered too early (0.57 / 0.69).
 - **KAMA adaptive moving average:** whipsawed badly (0.04).

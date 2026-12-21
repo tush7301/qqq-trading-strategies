@@ -29,7 +29,7 @@ Following the project brief, we:
 6. **Assess** the strengths, weaknesses and limitations of each strategy (each part of Section 4, and Section 6).
 
 ### Summary of findings
-Out of sample, **five of the six strategies beat buy-and-hold on risk-adjusted return** (Sharpe ratio) and cut its maximum drawdown roughly in half, while earning similar annual returns (10–14% against 12.8%). The ranking of strategies did **not** carry over from one period to the next. The strategy that looked best on validation (the ML classifier) came last on test, and the one that looked worst (mean reversion) came first. The **equal-weight ensemble** was the only strategy in the top three in every period. The robust benefit of these strategies is **risk reduction**. Their Sharpe ratio differences are within statistical noise.
+Out of sample, **five of the six strategies beat buy-and-hold on risk-adjusted return** (Sharpe ratio) while earning similar annual returns (10–14% against 12.8%). Four of them cut its maximum drawdown by 45–59%, and the neural network cut it by 24%. The ranking of strategies did **not** carry over from one period to the next. The strategy that looked best on validation (the ML classifier) came last on test, and the one that looked worst (mean reversion) came first. The **equal-weight ensemble** was the only strategy in the top three in every period. The robust benefit of these strategies is **risk reduction**. Their Sharpe ratio differences are within statistical noise.
 
 ### Structure of the report
 - **Section 2:** the data

@@ -42,7 +42,7 @@ We compared four families (40 configurations):
 **Decision ladder.** v1 is the brief's design. A more complex version replaces it only if (i) its walk-forward Sharpe on train is higher and (ii) on validation its Sharpe is no more than 0.05 below and its drawdown is no worse.
 
 ### Results
-**Table 4.3: Slot 2 vs buy-and-hold** (5 bps costs; Sharpe in excess of T-bills). *Train rows are in-sample for a fitted model; the walk-forward column is the honest training-period estimate.*
+**Table 4.2.1: Neural-network strategy vs buy-and-hold** (5 bps costs; Sharpe in excess of T-bills). *Train rows are in-sample for a fitted model; the walk-forward column is the honest training-period estimate.*
 
 | | Period | Mean daily | Std daily | Ann. mean | Ann. vol | CAGR | Cum. return | Max DD | Sharpe | Walk-forward Sharpe 2011–18 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -57,31 +57,31 @@ We compared four families (40 configurations):
 
 **The brief's design (v1) does not predict direction.**
 - Its validation AUC is 0.504, a coin flip.
-- On held-out data its best cross-entropy (0.6936) only matches a constant forecast of the training share of up days and never beats the coin-flip value ln 2 = 0.6931, while training loss keeps falling: textbook memorisation (Figure 4.5).
+- On held-out data its best cross-entropy (0.6936) only matches a constant forecast of the training share of up days and never beats the coin-flip value ln 2 = 0.6931, while training loss keeps falling: textbook memorisation (Figure 4.2.1).
 - Its in-sample train results (Sharpe 1.64, +4,195%) are fiction. Out of fold it scores 0.91, little more than buy-and-hold (0.89).
 - On validation it scores 1.09, with a deeper drawdown than buy-and-hold.
 - Results depend heavily on the random seed: single seeds range from 0.46 to 0.97 walk-forward Sharpe.
 - The LSTM version was worse (0.18), because it rarely became confident enough to buy.
 
-**Training on the Sharpe ratio (v2) produced a stable, interpretable policy.** Across seeds the walk-forward Sharpe has a standard deviation of only 0.05. No volatility or trend rule was given to the network, yet it learned to hold **less when volatility is high** (correlation −0.79 between position and 60-day volatility) and **less after losses** (+0.40 with the 3-month return; Figure 4.6). In other words, the network rediscovered volatility targeting and trend following, the two effects with the strongest support in the literature (Moreira and Muir, 2017; Hurst, Ooi and Pedersen, 2017).
+**Training on the Sharpe ratio (v2) produced a stable, interpretable policy.** Across seeds the walk-forward Sharpe has a standard deviation of only 0.05. No volatility or trend rule was given to the network, yet it learned to hold **less when volatility is high** (correlation −0.79 between position and 60-day volatility) and **less after losses** (+0.40 with the 3-month return; Figure 4.2.2). In other words, the network rediscovered volatility targeting and trend following, the two effects with the strongest support in the literature (Moreira and Muir, 2017; Hurst, Ooi and Pedersen, 2017).
 
 But the Sharpe ratio does not change when every position is multiplied by the same constant, so the loss cannot pin down the *level* of exposure. v2 drifted to about 25% invested, which gives a very low return (8.6% a year on validation).
 
 **v2b fixes the level.**
 - Following Lim et al.'s volatility rescaling, it multiplies the output by a constant chosen on train data so the strategy's train volatility equals QQQ's (k = 3.84), capped at 100%.
 - Because this step was added after the first look at validation, it is reported as post-hoc. It was adopted by a rule fixed before it was run (walk-forward Sharpe within 0.05 of v2).
-- v2b is our final Slot 2 strategy. On validation it has a higher Sharpe than buy-and-hold (1.53 vs 1.38), a higher Sortino (2.16 vs 1.96) and about half the drawdown (−16.2% vs −28.6%), at a lower return (25.1% vs 37.9% a year).
+- v2b is our final neural-network strategy. On validation it has a higher Sharpe than buy-and-hold (1.53 vs 1.38), a higher Sortino (2.16 vs 1.96) and about half the drawdown (−16.2% vs −28.6%), at a lower return (25.1% vs 37.9% a year).
 
-**Table 4.4: Behaviour in market stress** (cumulative return; * = inside the training period, so in-sample for the networks)
+**Table 4.2.2: Behaviour in market stress** (cumulative return; * = inside the training period, so in-sample for the networks)
 
-| Episode | v1 | v2 | v2b | Slot 1 v3 | Buy & hold |
+| Episode | v1 | v2 | v2b | Moving average (§4.1) | Buy & hold |
 |---|---|---|---|---|---|
 | Financial crisis (31 Oct 2007 – 9 Mar 2009)* | +36.4% | −10.3% | −38.4% | −25.7% | −52.3% |
 | Q4 2018 sell-off (1 Oct – 24 Dec 2018)* | −0.3% | −4.7% | −18.9% | −9.2% | −22.5% |
 | COVID crash (20 Feb – 23 Mar 2020) | −33.1% | −5.7% | −15.8% | −18.2% | −27.9% |
 | COVID crash and rebound (20 Feb – 31 Dec 2020) | +10.7% | +5.0% | +7.6% | +18.0% | +33.1% |
 
-Table 4.4 makes the overfitting concrete:
+Table 4.2.2 makes the overfitting concrete:
 - v1 "made" 36% through 2008, a period it was trained on. In COVID, the first crash it had not seen, it lost more than buy-and-hold.
 - v2b's volatility response cut the COVID crash loss almost in half, but kept exposure low into the rebound (+7.6% vs +33.1%).
 
@@ -105,21 +105,17 @@ Table 4.4 makes the overfitting concrete:
 1. **The Sharpe differences are not statistically significant.** v2b's 95% block-bootstrap confidence intervals are [0.25, 1.25] on train and [0.39, 2.75] on validation, against [0.12, 1.09] and [0.29, 2.68] for buy-and-hold.
 2. **There is one asset and about 3,500 training days.** Deep-learning trading results come from many assets (88 futures in Lim et al., 2019), which gives the network far more independent examples. With one series, the walk-forward folds contain only one real bear market (2008, inside the first fit window), so the model has little to learn from.
 3. **v2b's rescaling step is post-hoc** (see Results).
-4. **v2b overlaps with Slot 1 v3.** Both end up reducing exposure when volatility is high. The difference is the technique: Slot 1 specifies the rule, while Slot 2 learned it.
+4. **v2b overlaps with the moving-average strategy (§4.1).** Both end up reducing exposure when volatility is high. The difference is the technique: the moving-average strategy specifies the rule, while the network learned it.
 5. **A selection caveat.** Over 40 configurations were tried. Model selection was confined to train, but some selection bias remains (Bailey et al., 2017).
 6. **What was known in advance.** Before this protocol was written, the team's strategy screen had already shown validation results for a simple neural-network direction classifier (AUC ≈ 0.50) and for volatility targeting. The grid values were also chosen after inspecting training curves on train data only. A complete step-by-step record, including two crashed runs and every deviation from the protocol, is in `notebooks/02_neural_net/REVIEW_LOG.md`.
 
 Out-of-sample test results for all strategies are reported in Section 5.
 
-*Figures:*
-- 4.5 Train vs held-out loss: `notebooks/02_neural_net/figures/overfitting_curves.png`
-- 4.6 What the network learned: `notebooks/02_neural_net/figures/what_it_learned.png`
-- 4.7 All families vs buy-and-hold: `notebooks/02_neural_net/figures/family_comparison.png`
-- 4.8 Drawdowns: `results/strategies/neural_net/v2b_scaled/drawdown.png`
+![Figure 4.2.1: Training against held-out loss: the direction classifier memorises](../../notebooks/02_neural_net/figures/overfitting_curves.png)
 
-![Figure 4.5](../../notebooks/02_neural_net/figures/overfitting_curves.png)
-![Figure 4.6](../../notebooks/02_neural_net/figures/what_it_learned.png)
-![Figure 4.7](../../notebooks/02_neural_net/figures/family_comparison.png)
+![Figure 4.2.2: What the Sharpe-trained network learned](../../notebooks/02_neural_net/figures/what_it_learned.png)
+
+![Figure 4.2.3: All network families against buy-and-hold](../../notebooks/02_neural_net/figures/family_comparison.png)
 
 ### References
 - Bailey, D. H., Borwein, J., López de Prado, M. and Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance*, 20(4).
